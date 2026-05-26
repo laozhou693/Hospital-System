@@ -244,14 +244,33 @@ export default function PriceAdjustment() {
   }, [])
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">药品价格管理</h1>
-        <p className="text-gray-600">管理药品价格，记录价格调整历史</p>
+    <div className="medical-dashboard-page medical-dashboard-compact">
+      <div className="medical-page-hero">
+        <div className="medical-page-eyebrow">药房作业 · 价格维护</div>
+        <div className="medical-page-title">药品价格管理</div>
+        <div className="medical-page-subtitle">支持按分类检索、价格调整与历史追溯，确保药房价格管理规范透明。</div>
+
+        <div className="medical-metric-strip">
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{medicines.length}</span>
+            <div className="medical-metric-label">在管药品数</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{medicines.filter(m => m.category === 'prescription').length}</span>
+            <div className="medical-metric-label">处方药数量</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{medicines.filter(m => m.category === 'otc').length}</span>
+            <div className="medical-metric-label">OTC 数量</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{priceLogs.length}</span>
+            <div className="medical-metric-label">调价记录数</div>
+          </div>
+        </div>
       </div>
 
-      {/* 搜索表单 */}
-      <Card className="mb-6">
+      <Card className="medical-section-card" style={{ marginBottom: 24 }}>
         <Form form={searchForm} layout="inline" onFinish={handleSearch}>
           <Form.Item name="name" label="药品名称">
             <Input placeholder="输入药品名称" prefix={<SearchOutlined />} />
@@ -288,8 +307,7 @@ export default function PriceAdjustment() {
         </Form>
       </Card>
 
-      {/* 药品列表 */}
-      <Card title="药品价格列表" extra={<Button type="primary" onClick={() => setAdjustModalVisible(true)}>新增药品</Button>}>
+      <Card className="medical-section-card" title="药品价格列表" extra={<Button type="primary" onClick={() => setAdjustModalVisible(true)}>新增药品</Button>}>
         <Table
           columns={columns}
           dataSource={medicines}

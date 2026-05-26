@@ -3,13 +3,8 @@ import { Card, Row, Col, Statistic, Table, Tag, Button, Space, message, DatePick
 import { useNavigate } from 'react-router-dom'
 import {
   MedicineBoxOutlined,
-  FileTextOutlined,
-  DollarOutlined,
   ClockCircleOutlined,
-  CheckCircleOutlined,
   ExclamationCircleOutlined,
-  EditOutlined,
-  HistoryOutlined,
   ExperimentOutlined
 } from '@ant-design/icons'
 import api from '../../lib/api'
@@ -201,84 +196,66 @@ const PharmacyDashboard: React.FC = () => {
   ]
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">药房管理工作台</h1>
+    <div className="medical-dashboard-page medical-dashboard-compact">
+      <div className="medical-page-hero">
+        <div className="medical-page-eyebrow">药房工作台 · 医药工作人员</div>
+        <div className="medical-page-title">药房运营总览</div>
+        <div className="medical-page-subtitle">
+          聚焦待配药处方、库存风险与营业趋势，帮助药房人员快速完成发药与库存决策。
+        </div>
 
-      {/* 统计卡片 */}
-      <Row gutter={16} className="mb-6">
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="待配药处方"
-              value={stats.pendingPrescriptions}
-              valueStyle={{ color: '#cf1322' }}
-              prefix={<ClockCircleOutlined />}
-            />
+        <div className="medical-metric-strip">
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{stats.pendingPrescriptions}</span>
+            <div className="medical-metric-label">待配药处方</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{stats.lowStockMedicines}</span>
+            <div className="medical-metric-label">库存预警药品</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">¥{stats.todayRevenue.toFixed(2)}</span>
+            <div className="medical-metric-label">今日收入</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">¥{stats.totalRevenue.toFixed(2)}</span>
+            <div className="medical-metric-label">累计收入</div>
+          </div>
+        </div>
+      </div>
+
+      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
+        <Col xs={24} md={8}>
+          <Card className="medical-action-card card-hover" bodyStyle={{ padding: 20 }}>
+            <h3 className="medical-action-title" style={{ marginTop: 0 }}>处方配药</h3>
+            <p className="medical-action-desc">快速进入待发药处方处理，减少患者等待时间。</p>
+            <Button type="primary" icon={<ExperimentOutlined />} onClick={() => navigate('/pharmacy/prescriptions')}>
+              进入配药处理
+            </Button>
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="库存预警"
-              value={stats.lowStockMedicines}
-              valueStyle={{ color: '#faad14' }}
-              prefix={<ExclamationCircleOutlined />}
-            />
+        <Col xs={24} md={8}>
+          <Card className="medical-action-card card-hover" bodyStyle={{ padding: 20 }}>
+            <h3 className="medical-action-title" style={{ marginTop: 0 }}>库存管理</h3>
+            <p className="medical-action-desc">查看库存预警并进行补货与库存调整。</p>
+            <Button icon={<MedicineBoxOutlined />} onClick={() => navigate('/pharmacy/inventory')}>
+              查看库存
+            </Button>
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="今日收入"
-              value={stats.todayRevenue}
-              precision={2}
-              valueStyle={{ color: '#1890ff' }}
-              prefix="¥"
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="总收入"
-              value={stats.totalRevenue}
-              precision={2}
-              valueStyle={{ color: '#52c41a' }}
-              prefix="¥"
-            />
+        <Col xs={24} md={8}>
+          <Card className="medical-action-card card-hover" bodyStyle={{ padding: 20 }}>
+            <h3 className="medical-action-title" style={{ marginTop: 0 }}>价格调整</h3>
+            <p className="medical-action-desc">维护药品价格并跟踪价格变更记录。</p>
+            <Button onClick={() => navigate('/pharmacy/prices')}>进入价格管理</Button>
           </Card>
         </Col>
       </Row>
 
-      {/* 操作按钮区域 */}
-      <Row gutter={16} className="mb-6">
-        <Col span={24}>
-          <Card>
-            <Space size="large">
-              <Button
-                type="primary"
-                size="large"
-                icon={<ExperimentOutlined />}
-                onClick={() => navigate('/pharmacy/prescriptions')}
-              >
-                配药处理
-              </Button>
-              <Button
-                size="large"
-                icon={<MedicineBoxOutlined />}
-                onClick={() => navigate('/pharmacy/inventory')}
-              >
-                库存管理
-              </Button>
-            </Space>
-          </Card>
-        </Col>
-      </Row>
-
-      {/* 图表区域 */}
-      <Row gutter={16} className="mb-6">
+      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
         <Col span={16}>
           <Card
+            className="medical-section-card"
             title="药房业务趋势"
             extra={
               <RangePicker
@@ -301,7 +278,7 @@ const PharmacyDashboard: React.FC = () => {
           </Card>
         </Col>
         <Col span={8}>
-          <Card title="库存不足药品" extra={<a onClick={() => navigate('/pharmacy/inventory')}>查看全部</a>}>
+          <Card className="medical-section-card" title="库存不足药品" extra={<a onClick={() => navigate('/pharmacy/inventory')}>查看全部</a>}>
             <Table
               columns={medicineColumns}
               dataSource={lowStockMedicines}
@@ -314,8 +291,7 @@ const PharmacyDashboard: React.FC = () => {
         </Col>
       </Row>
 
-      {/* 最近处方 */}
-      <Card title="最近处方" extra={<a onClick={() => navigate('/pharmacy/prescriptions')}>查看全部</a>}>
+      <Card className="medical-section-card" title="最近处方" extra={<a onClick={() => navigate('/pharmacy/prescriptions')}>查看全部</a>}>
         <Table
           columns={prescriptionColumns}
           dataSource={recentPrescriptions}

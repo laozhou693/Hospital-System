@@ -436,16 +436,35 @@ const DrugInventory: React.FC = () => {
   ]
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold mb-2">药品库存管理</h1>
-        <p className="text-gray-600">管理药品信息和库存</p>
+    <div className="medical-dashboard-page medical-dashboard-compact">
+      <div className="medical-page-hero">
+        <div className="medical-page-eyebrow">药房作业 · 库存管理</div>
+        <div className="medical-page-title">药品库存管理</div>
+        <div className="medical-page-subtitle">统一管理药品信息、库存阈值与库存状态，提升补货和盘点效率。</div>
+
+        <div className="medical-metric-strip">
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{medicines.length}</span>
+            <div className="medical-metric-label">药品总数</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{medicines.filter(m => m.stock <= m.min_stock).length}</span>
+            <div className="medical-metric-label">库存不足</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{medicines.filter(m => m.status === 'active').length}</span>
+            <div className="medical-metric-label">启用药品</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{medicines.filter(m => m.status === 'inactive').length}</span>
+            <div className="medical-metric-label">停用药品</div>
+          </div>
+        </div>
       </div>
 
-      {/* 统计卡片 */}
-      <Row gutter={16} className="mb-6">
+      <Row gutter={16} style={{ marginBottom: 24 }}>
         <Col span={6}>
-          <Card>
+          <Card className="medical-section-card">
             <Statistic
               title="药品总数"
               value={medicines.length}
@@ -454,7 +473,7 @@ const DrugInventory: React.FC = () => {
           </Card>
         </Col>
         <Col span={6}>
-          <Card>
+          <Card className="medical-section-card">
             <Statistic
               title="库存不足"
               value={medicines.filter(m => m.stock <= m.min_stock).length}
@@ -464,7 +483,7 @@ const DrugInventory: React.FC = () => {
           </Card>
         </Col>
         <Col span={6}>
-          <Card>
+          <Card className="medical-section-card">
             <Statistic
               title="启用药品"
               value={medicines.filter(m => m.status === 'active').length}
@@ -474,7 +493,7 @@ const DrugInventory: React.FC = () => {
           </Card>
         </Col>
         <Col span={6}>
-          <Card>
+          <Card className="medical-section-card">
             <Statistic
               title="停用药品"
               value={medicines.filter(m => m.status === 'inactive').length}
@@ -485,8 +504,7 @@ const DrugInventory: React.FC = () => {
         </Col>
       </Row>
 
-      {/* 筛选器和操作 */}
-      <Card className="mb-6">
+      <Card className="medical-section-card" style={{ marginBottom: 24 }}>
         <div className="flex justify-between items-center mb-4">
           <div className="flex gap-4 items-center">
             <div>
@@ -549,8 +567,7 @@ const DrugInventory: React.FC = () => {
         </div>
       </Card>
 
-      {/* 药品列表 */}
-      <Card>
+      <Card className="medical-section-card">
         <Table
           columns={columns}
           dataSource={filteredMedicines}

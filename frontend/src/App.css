@@ -5,41 +5,33 @@
   box-sizing: border-box;
 }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* 自定义滚动条 */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
+  background: rgba(217, 230, 242, 0.65);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
+  background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
+  background: linear-gradient(180deg, var(--color-primary-dark) 0%, #123f69 100%);
 }
 
-/* 动画效果 */
 .fade-in {
-  animation: fadeIn 0.3s ease-in-out;
+  animation: fadeIn 0.35s ease-out;
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -47,37 +39,35 @@ body {
   }
 }
 
-/* 卡片悬停效果 */
 .card-hover {
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgba(23, 50, 77, 0.08);
+  border-color: rgba(28, 126, 214, 0.18);
 }
 
-/* 按钮样式增强 */
 .btn-primary {
-  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
   border: none;
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+  box-shadow: 0 10px 24px rgba(28, 126, 214, 0.28);
 }
 
-/* 加载动画 */
 .loading-spinner {
   display: inline-block;
   width: 20px;
   height: 20px;
-  border: 3px solid #f3f3f3;
-  border-top: 3px solid #1890ff;
+  border: 3px solid rgba(28, 126, 214, 0.14);
+  border-top: 3px solid var(--color-primary);
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  animation: spin 0.9s linear infinite;
 }
 
 @keyframes spin {
@@ -85,18 +75,16 @@ body {
   100% { transform: rotate(360deg); }
 }
 
-/* 响应式设计 */
 @media (max-width: 768px) {
   .mobile-hidden {
     display: none !important;
   }
-  
+
   .mobile-full {
     width: 100% !important;
   }
 }
 
-/* 状态指示器 */
 .status-dot {
   display: inline-block;
   width: 8px;
@@ -106,19 +94,19 @@ body {
 }
 
 .status-success {
-  background-color: #52c41a;
+  background-color: var(--color-accent);
 }
 
 .status-warning {
-  background-color: #faad14;
+  background-color: #d97706;
 }
 
 .status-error {
-  background-color: #ff4d4f;
+  background-color: #dc2626;
 }
 
 .status-processing {
-  background-color: #1890ff;
+  background-color: var(--color-primary);
   animation: pulse 1.5s ease-in-out infinite;
 }
 
@@ -131,5 +119,508 @@ body {
   }
   100% {
     opacity: 1;
+  }
+}
+
+.medical-login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(440px, 0.95fr);
+  gap: 20px;
+  align-items: center;
+  justify-items: center;
+  padding: 24px 28px;
+  position: relative;
+  z-index: 0;
+}
+
+.medical-login-page::before,
+.medical-login-page::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.medical-login-page::before {
+  width: 240px;
+  height: 240px;
+  right: 8%;
+  top: 8%;
+  background: radial-gradient(circle, rgba(28, 126, 214, 0.14) 0%, rgba(28, 126, 214, 0) 68%);
+}
+
+.medical-login-page::after {
+  width: 320px;
+  height: 320px;
+  left: -80px;
+  bottom: -120px;
+  background: radial-gradient(circle, rgba(15, 157, 143, 0.14) 0%, rgba(15, 157, 143, 0) 70%);
+}
+
+.medical-brand-panel {
+  color: #17324d;
+  padding: 16px 12px;
+}
+
+.medical-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(28, 126, 214, 0.12);
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.medical-brand-title {
+  margin: 14px 0 10px;
+  font-size: clamp(1.85rem, 3vw, 3rem);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.medical-brand-desc {
+  max-width: 480px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+.medical-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.medical-kpi-card {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(28, 126, 214, 0.12);
+  box-shadow: 0 10px 24px rgba(23, 50, 77, 0.05);
+}
+
+.medical-kpi-value {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+}
+
+.medical-kpi-label {
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.medical-service-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.medical-service-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(28, 126, 214, 0.1);
+}
+
+.medical-service-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: white;
+  background: linear-gradient(135deg, var(--color-primary) 0%, #66aaf2 100%);
+}
+
+.medical-service-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.medical-service-title {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.medical-service-subtitle {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.medical-login-card {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  border: 1px solid rgba(28, 126, 214, 0.12);
+  border-radius: 24px;
+  background: var(--color-surface);
+  box-shadow: 0 24px 60px rgba(23, 50, 77, 0.12);
+  backdrop-filter: blur(18px);
+}
+
+.medical-login-card .ant-card-body {
+  padding: 28px 30px 30px;
+}
+
+.medical-login-page > .ant-row {
+  width: min(100%, 1440px) !important;
+  margin: 0 auto !important;
+}
+
+.medical-login-header {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.medical-login-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.medical-login-chip {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(28, 126, 214, 0.06);
+  border: 1px solid rgba(28, 126, 214, 0.08);
+}
+
+.medical-login-chip-label {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.medical-login-chip-value {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.medical-login-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  box-shadow: 0 12px 24px rgba(28, 126, 214, 0.22);
+}
+
+.medical-login-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.medical-login-subtitle {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.medical-login-form .ant-form-item-label > label {
+  color: #35556f;
+  font-weight: 600;
+}
+
+.medical-login-form .ant-input-affix-wrapper,
+.medical-login-form .ant-select-selector {
+  border-radius: 14px !important;
+  border-color: var(--color-border) !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  box-shadow: none !important;
+}
+
+.medical-login-form .ant-input,
+.medical-login-form .ant-select-selection-item,
+.medical-login-form .ant-select-selection-placeholder {
+  font-size: 13px;
+}
+
+.medical-login-form .ant-input-affix-wrapper-focused,
+.medical-login-form .ant-input-affix-wrapper:hover,
+.medical-login-form .ant-select-focused .ant-select-selector,
+.medical-login-form .ant-select-selector:hover {
+  border-color: rgba(28, 126, 214, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(28, 126, 214, 0.08) !important;
+}
+
+.medical-login-form .ant-btn-primary {
+  height: 46px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  box-shadow: 0 14px 26px rgba(28, 126, 214, 0.24);
+}
+
+.medical-login-form .ant-btn-primary:hover {
+  box-shadow: 0 16px 28px rgba(28, 126, 214, 0.3);
+}
+
+.medical-login-footnote {
+  margin-top: 14px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.medical-login-footnote a {
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+@media (max-width: 992px) {
+  .medical-login-page {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    justify-items: stretch;
+  }
+
+  .medical-brand-panel {
+    padding: 8px 6px 0;
+    text-align: center;
+  }
+
+  .medical-brand-desc {
+    margin: 0 auto;
+  }
+
+  .medical-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .medical-login-card {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .medical-login-chips {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 820px) {
+  .medical-login-page {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .medical-brand-panel {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .medical-brand-title {
+    margin-top: 10px;
+    margin-bottom: 8px;
+    font-size: clamp(1.7rem, 2.8vw, 2.6rem);
+  }
+
+  .medical-brand-desc {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .medical-kpi-grid,
+  .medical-service-list {
+    margin-top: 14px;
+  }
+
+  .medical-login-card .ant-card-body {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .medical-login-header,
+  .medical-login-chips {
+    margin-bottom: 14px;
+  }
+
+  .medical-login-form .ant-form-item {
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 576px) {
+  .medical-login-card .ant-card-body {
+    padding: 24px 20px;
+  }
+
+  .medical-brand-title {
+    font-size: 2rem;
+  }
+}
+
+.medical-dashboard-page {
+  padding: 24px;
+}
+
+.medical-page-hero {
+  margin-bottom: 24px;
+  padding: 28px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(243, 248, 253, 0.9) 100%);
+  border: 1px solid rgba(28, 126, 214, 0.12);
+  box-shadow: 0 20px 40px rgba(23, 50, 77, 0.06);
+}
+
+.medical-page-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(28, 126, 214, 0.1);
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.medical-page-title {
+  margin: 14px 0 10px;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.medical-page-subtitle {
+  max-width: 760px;
+  color: var(--color-text-muted);
+  line-height: 1.8;
+}
+
+.medical-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.medical-metric-card {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(28, 126, 214, 0.1);
+}
+
+.medical-metric-value {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+}
+
+.medical-metric-label {
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.medical-section-card {
+  border-radius: 22px;
+  border: 1px solid rgba(28, 126, 214, 0.1);
+  box-shadow: 0 16px 34px rgba(23, 50, 77, 0.05);
+}
+
+.medical-section-card .ant-card-head {
+  border-bottom-color: rgba(28, 126, 214, 0.08);
+}
+
+.medical-section-card .ant-card-head-title,
+.medical-section-card .ant-card-extra {
+  color: var(--color-text);
+}
+
+.medical-action-card {
+  height: 100%;
+  border-radius: 20px;
+  border: 1px solid rgba(28, 126, 214, 0.12);
+  box-shadow: 0 16px 30px rgba(23, 50, 77, 0.05);
+}
+
+.medical-action-card .ant-card-body {
+  padding: 24px;
+}
+
+.medical-action-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: white;
+  box-shadow: 0 12px 24px rgba(28, 126, 214, 0.18);
+}
+
+.medical-action-title {
+  margin: 16px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.medical-action-desc {
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.medical-dashboard-compact .ant-card,
+.medical-dashboard-compact .ant-table,
+.medical-dashboard-compact .ant-list-item {
+  border-radius: 18px;
+}
+
+.medical-dashboard-compact .ant-statistic-title {
+  color: var(--color-text-muted);
+}
+
+.medical-dashboard-compact .ant-statistic-content {
+  color: var(--color-text);
+}
+
+.medical-dashboard-compact .ant-card-head {
+  border-bottom-color: rgba(28, 126, 214, 0.08);
+}
+
+@media (max-width: 992px) {
+  .medical-metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 576px) {
+  .medical-dashboard-page {
+    padding: 16px;
+  }
+
+  .medical-page-hero {
+    padding: 20px;
+  }
+
+  .medical-metric-strip {
+    grid-template-columns: 1fr;
   }
 }

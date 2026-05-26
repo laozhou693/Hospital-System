@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { Card, Table, Tag, Button, Space, Modal, Descriptions, message, Popconfirm, Radio } from 'antd'
 import { EyeOutlined, MedicineBoxOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import api from '../../lib/api'
@@ -155,13 +155,46 @@ const PrescriptionProcessing: React.FC = () => {
         }
     ]
 
+    const statusSummary = useMemo(() => {
+        return prescriptions.reduce(
+            (acc, item) => {
+                if (item.status === 'paid') acc.paid += 1
+                if (item.status === 'pending') acc.pending += 1
+                if (item.status === 'dispensed' || item.status === 'completed') acc.done += 1
+                return acc
+            },
+            { paid: 0, pending: 0, done: 0 }
+        )
+    }, [prescriptions])
+
     return (
-        <div className="p-6">
-            <div className="mb-6 flex justify-between items-center">
-                <div>
-                    <h1 className="text-2xl font-bold mb-2">处方配药</h1>
-                    <p className="text-gray-600">处理已支付的处方并发药</p>
+        <div className="medical-dashboard-page medical-dashboard-compact">
+            <div className="medical-page-hero">
+                <div className="medical-page-eyebrow">药房作业 · 处方处理</div>
+                <div className="medical-page-title">处方配药中心</div>
+                <div className="medical-page-subtitle">按状态筛选处方，查看详情并完成发药闭环。</div>
+
+                <div className="medical-metric-strip">
+                    <div className="medical-metric-card">
+                        <span className="medical-metric-value">{statusSummary.paid}</span>
+                        <div className="medical-metric-label">待发药</div>
+                    </div>
+                    <div className="medical-metric-card">
+                        <span className="medical-metric-value">{statusSummary.pending}</span>
+                        <div className="medical-metric-label">待支付</div>
+                    </div>
+                    <div className="medical-metric-card">
+                        <span className="medical-metric-value">{statusSummary.done}</span>
+                        <div className="medical-metric-label">已完成</div>
+                    </div>
+                    <div className="medical-metric-card">
+                        <span className="medical-metric-value">{prescriptions.length}</span>
+                        <div className="medical-metric-label">当前列表总数</div>
+                    </div>
                 </div>
+            </div>
+
+            <Card className="medical-section-card" style={{ marginBottom: 16 }}>
                 <Radio.Group
                     value={statusFilter}
                     onChange={e => setStatusFilter(e.target.value)}
@@ -172,9 +205,9 @@ const PrescriptionProcessing: React.FC = () => {
                     <Radio.Button value="completed">已完成</Radio.Button>
                     <Radio.Button value="all">全部</Radio.Button>
                 </Radio.Group>
-            </div>
+            </Card>
 
-            <Card>
+            <Card className="medical-section-card">
                 <Table
                     columns={columns}
                     dataSource={prescriptions}

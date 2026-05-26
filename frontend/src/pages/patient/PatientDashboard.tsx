@@ -113,23 +113,38 @@ export default function PatientDashboard() {
   }
 
   return (
-    <div style={{ padding: '24px' }}>
-      {/* 欢迎区域 */}
-      <Card style={{ marginBottom: '24px', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}>
-        <div style={{ color: 'white', textAlign: 'center', padding: '20px' }}>
-          <h1 style={{ fontSize: '32px', marginBottom: '8px' }}>
-            欢迎回来，{user?.name}！
-          </h1>
-          <p style={{ fontSize: '16px', opacity: 0.9 }}>
-            今天是 {new Date().toLocaleDateString('zh-CN', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-              weekday: 'long'
-            })}
-          </p>
+    <div className="medical-dashboard-page medical-dashboard-compact">
+      <div className="medical-page-hero">
+        <div className="medical-page-eyebrow">患者首页 · 门诊服务</div>
+        <div className="medical-page-title">欢迎回来，{user?.name}！</div>
+        <div className="medical-page-subtitle">
+          今天是 {new Date().toLocaleDateString('zh-CN', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            weekday: 'long'
+          })}。您可以在这里快速查看预约、药单和 AI 问诊入口。
         </div>
-      </Card>
+
+        <div className="medical-metric-strip">
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{stats.todayAppointments}</span>
+            <div className="medical-metric-label">今日预约</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{stats.monthAppointments}</span>
+            <div className="medical-metric-label">本月预约</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{stats.pendingPaymentPrescriptions}</span>
+            <div className="medical-metric-label">待支付药单</div>
+          </div>
+          <div className="medical-metric-card">
+            <span className="medical-metric-value">{stats.historyPrescriptions}</span>
+            <div className="medical-metric-label">历史药单</div>
+          </div>
+        </div>
+      </div>
 
       {/* 快捷操作 */}
       <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
@@ -138,12 +153,8 @@ export default function PatientDashboard() {
             <Card
               hoverable
               onClick={action.action}
-              style={{
-                textAlign: 'center',
-                cursor: 'pointer',
-                border: `2px solid ${action.color}20`,
-                transition: 'all 0.3s ease'
-              }}
+              className="medical-action-card card-hover"
+              style={{ cursor: 'pointer', border: `1px solid ${action.color}22` }}
               bodyStyle={{ padding: '24px' }}
             >
               <div style={{ marginBottom: '16px' }}>
@@ -168,7 +179,7 @@ export default function PatientDashboard() {
       {/* 统计信息和最近记录 */}
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={8}>
-          <Card title="预约统计" style={{ height: '100%' }}>
+          <Card title="预约统计" className="medical-section-card" style={{ height: '100%' }}>
             <Row gutter={16}>
               <Col span={12}>
                 <Statistic
@@ -191,7 +202,7 @@ export default function PatientDashboard() {
         </Col>
 
         <Col xs={24} lg={8}>
-          <Card title="处方统计" style={{ height: '100%' }}>
+          <Card title="处方统计" className="medical-section-card" style={{ height: '100%' }}>
             <Row gutter={16}>
               <Col span={12}>
                 <Statistic
@@ -214,7 +225,7 @@ export default function PatientDashboard() {
         </Col>
 
         <Col xs={24} lg={8}>
-          <Card title="快速日历" style={{ height: '100%' }}>
+          <Card title="快速日历" className="medical-section-card" style={{ height: '100%' }}>
             <Calendar
               fullscreen={false}
               style={{ border: 'none' }}
@@ -228,6 +239,7 @@ export default function PatientDashboard() {
       <Row gutter={[16, 16]} style={{ marginTop: '24px' }}>
         <Col xs={24} lg={12}>
           <Card
+            className="medical-section-card"
             title={
               <Space>
                 <ClockCircleOutlined />
@@ -268,6 +280,7 @@ export default function PatientDashboard() {
 
         <Col xs={24} lg={12}>
           <Card
+            className="medical-section-card"
             title={
               <Space>
                 <MedicineBoxOutlined />

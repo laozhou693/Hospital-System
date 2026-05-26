@@ -189,7 +189,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
   ]
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
+    <Layout style={{ minHeight: '100vh', background: 'transparent' }}>
       <Sider
         width={240}
         style={{
@@ -199,8 +199,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
           left: 0,
           top: 0,
           bottom: 0,
-          background: '#fff',
-          borderRight: '1px solid #f0f0f0'
+          background: 'rgba(255, 255, 255, 0.78)',
+          borderRight: '1px solid rgba(28, 126, 214, 0.12)',
+          backdropFilter: 'blur(18px)',
+          boxShadow: '12px 0 30px rgba(23, 50, 77, 0.04)'
         }}
       >
         <div style={{
@@ -208,13 +210,13 @@ export default function AppLayout({ children }: AppLayoutProps) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          borderBottom: '1px solid #f0f0f0',
-          background: '#1890ff'
+          borderBottom: '1px solid rgba(28, 126, 214, 0.12)',
+          background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)'
         }}>
           <h1 style={{
             color: 'white',
             margin: 0,
-            fontSize: '18px',
+            fontSize: '17px',
             fontWeight: 'bold'
           }}>
             医院管理系统
@@ -232,15 +234,19 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <Header
           style={{
             padding: '0 24px',
-            background: '#fff',
-            borderBottom: '1px solid #f0f0f0',
+            background: 'rgba(255, 255, 255, 0.74)',
+            borderBottom: '1px solid rgba(28, 126, 214, 0.08)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between'
+            justifyContent: 'space-between',
+            backdropFilter: 'blur(18px)',
+            position: 'sticky',
+            top: 0,
+            zIndex: 10
           }}
         >
           <div>
-            <h2 style={{ margin: 0, fontSize: '16px', color: '#333' }}>
+            <h2 style={{ margin: 0, fontSize: '16px', color: 'var(--color-text)' }}>
               {getRoleDisplayName(user?.role)}工作台
             </h2>
           </div>
@@ -255,7 +261,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               >
                 <Button type="text">
                   {user?.name}
-                  <span style={{ marginLeft: '8px', color: '#999' }}>
+                  <span style={{ marginLeft: '8px', color: 'var(--color-text-muted)' }}>
                     ({getRoleDisplayName(user?.role)})
                   </span>
                 </Button>
@@ -267,13 +273,13 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <Content
           style={{
             margin: '24px',
-            padding: '24px',
-            background: '#fff',
-            borderRadius: '8px',
+            padding: '0',
             minHeight: 'calc(100vh - 112px)'
           }}
         >
-          {children || <Outlet />}
+          <div style={{ padding: '24px', minHeight: '100%', background: 'rgba(255, 255, 255, 0.56)', borderRadius: '24px', border: '1px solid rgba(28, 126, 214, 0.08)', boxShadow: '0 20px 40px rgba(23, 50, 77, 0.05)' }}>
+            {children || <Outlet />}
+          </div>
         </Content>
       </Layout>
     </Layout>

@@ -17,8 +17,8 @@ export default class ErrorBoundary extends React.Component<React.PropsWithChildr
     if (this.state.hasError) {
       return (
         <div style={{ padding: 24 }}>
-          <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>页面发生错误</div>
-          <div style={{ color: '#666' }}>请刷新页面或返回上一页。若问题持续，请联系管理员。</div>
+          <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 8, color: 'var(--color-text)' }}>页面发生错误</div>
+          <div style={{ color: 'var(--color-text)', opacity: 0.75 }}>请刷新页面或返回上一页。若问题持续，请联系管理员。</div>
         </div>
       )
     }

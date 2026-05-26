@@ -35,7 +35,20 @@ function App() {
     }
   }, [])
   return (
-    <ConfigProvider locale={zhCN}>
+    <ConfigProvider
+      locale={zhCN}
+      theme={{
+        token: {
+          colorPrimary: '#1c7ed6',
+          colorInfo: '#1c7ed6',
+          colorSuccess: '#0f9d8f',
+          colorWarning: '#d97706',
+          colorError: '#c2410c',
+          borderRadius: 12,
+          fontFamily: '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif',
+        },
+      }}
+    >
       <QueryClientProvider client={queryClient}>
         <HashRouter>
           <Suspense fallback={
@@ -45,7 +58,8 @@ function App() {
               alignItems: 'center', 
               height: '100vh',
               fontSize: '16px',
-              color: '#666'
+              color: '#35556f',
+              background: 'linear-gradient(180deg, #f7fbff 0%, #eef5fb 100%)'
             }}>
               加载中...
             </div>

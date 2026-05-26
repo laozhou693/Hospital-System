@@ -201,16 +201,38 @@ const AdminDashboard: React.FC = () => {
 
   return (
     <ErrorBoundary>
-      <div className="p-6">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold mb-2">管理员控制台</h1>
-          <p className="text-gray-600">系统概览和管理功能</p>
+      <div className="medical-dashboard-page medical-dashboard-compact">
+        <div className="medical-page-hero">
+          <div className="medical-page-eyebrow">管理员控制台 · 运营概览</div>
+          <div className="medical-page-title">系统概览和管理功能</div>
+          <div className="medical-page-subtitle">
+            这里集中查看平台用户、审核、预约、处方和收入等关键指标，适合做全院级管理决策。
+          </div>
+
+          <div className="medical-metric-strip">
+            <div className="medical-metric-card">
+              <span className="medical-metric-value">{stats.totalUsers}</span>
+              <div className="medical-metric-label">总用户数</div>
+            </div>
+            <div className="medical-metric-card">
+              <span className="medical-metric-value">{stats.pendingApprovals}</span>
+              <div className="medical-metric-label">待审核用户</div>
+            </div>
+            <div className="medical-metric-card">
+              <span className="medical-metric-value">{stats.pendingAppointments}</span>
+              <div className="medical-metric-label">待处理预约</div>
+            </div>
+            <div className="medical-metric-card">
+              <span className="medical-metric-value">¥{stats.totalRevenue}</span>
+              <div className="medical-metric-label">总收入</div>
+            </div>
+          </div>
         </div>
 
         {/* 统计卡片 */}
         <Row gutter={16} className="mb-6">
           <Col span={8}>
-            <Card>
+            <Card className="medical-section-card">
               <Statistic
                 title="总用户数"
                 value={stats.totalUsers}
@@ -219,7 +241,7 @@ const AdminDashboard: React.FC = () => {
             </Card>
           </Col>
           <Col span={8}>
-            <Card>
+            <Card className="medical-section-card">
               <Statistic
                 title="待审核用户"
                 value={stats.pendingApprovals}
@@ -229,7 +251,7 @@ const AdminDashboard: React.FC = () => {
             </Card>
           </Col>
           <Col span={8}>
-            <Card>
+            <Card className="medical-section-card">
               <Statistic
                 title="待处理预约"
                 value={stats.pendingAppointments}
@@ -242,7 +264,7 @@ const AdminDashboard: React.FC = () => {
 
         <Row gutter={16} className="mb-6">
           <Col span={8}>
-            <Card>
+            <Card className="medical-section-card">
               <Statistic
                 title="总预约数"
                 value={stats.totalAppointments}
@@ -251,7 +273,7 @@ const AdminDashboard: React.FC = () => {
             </Card>
           </Col>
           <Col span={8}>
-            <Card>
+            <Card className="medical-section-card">
               <Statistic
                 title="总处方数"
                 value={stats.totalPrescriptions}
@@ -260,7 +282,7 @@ const AdminDashboard: React.FC = () => {
             </Card>
           </Col>
           <Col span={8}>
-            <Card>
+            <Card className="medical-section-card">
               <Statistic
                 title="总收入"
                 value={stats.totalRevenue}
@@ -276,6 +298,7 @@ const AdminDashboard: React.FC = () => {
         <Row gutter={16} className="mb-6">
           <Col span={16}>
             <Card
+              className="medical-section-card"
               title="业务趋势"
               extra={
                 <RangePicker
@@ -303,7 +326,7 @@ const AdminDashboard: React.FC = () => {
             </Card>
           </Col>
           <Col span={8}>
-            <Card title="用户角色分布">
+            <Card className="medical-section-card" title="用户角色分布">
               <div style={{ display: 'grid', gap: 8 }}>
                 {roleDistribution.map((r, idx) => (
                   <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -317,7 +340,7 @@ const AdminDashboard: React.FC = () => {
         </Row>
 
         {/* 最近用户 */}
-        <Card title="最近注册用户">
+        <Card className="medical-section-card" title="最近注册用户">
           <Table
             columns={userColumns}
             dataSource={recentUsers}

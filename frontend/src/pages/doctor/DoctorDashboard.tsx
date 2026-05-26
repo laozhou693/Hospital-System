@@ -161,11 +161,19 @@ export default function DoctorDashboard() {
   }
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div className="medical-dashboard-page medical-dashboard-compact">
+      <div className="medical-page-hero">
+        <div className="medical-page-eyebrow">医生工作台 · 门诊接诊</div>
+        <div className="medical-page-title">{user?.name || '医生'}，今天的接诊已准备就绪</div>
+        <div className="medical-page-subtitle">
+          这里集中展示今日预约、近期来诊、处方处理与患者总量，方便快速进入诊疗工作流。
+        </div>
+      </div>
+
       {/* 统计卡片 */}
       <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
         <Col xs={12} sm={6}>
-          <Card>
+          <Card className="medical-section-card">
             <Statistic
               title="今日预约"
               value={statistics.todayAppointments}
@@ -175,7 +183,7 @@ export default function DoctorDashboard() {
           </Card>
         </Col>
         <Col xs={12} sm={6}>
-          <Card>
+          <Card className="medical-section-card">
             <Statistic
               title="本周预约"
               value={statistics.weekAppointments}
@@ -185,7 +193,7 @@ export default function DoctorDashboard() {
           </Card>
         </Col>
         <Col xs={12} sm={6}>
-          <Card>
+          <Card className="medical-section-card">
             <Statistic
               title="待处理处方"
               value={statistics.pendingPrescriptions}
@@ -195,7 +203,7 @@ export default function DoctorDashboard() {
           </Card>
         </Col>
         <Col xs={12} sm={6}>
-          <Card>
+          <Card className="medical-section-card">
             <Statistic
               title="总患者数"
               value={statistics.totalPatients}
@@ -210,6 +218,7 @@ export default function DoctorDashboard() {
         {/* 今日预约 */}
         <Col xs={24} lg={12}>
           <Card
+            className="medical-section-card"
             title={
               <Space>
                 <CalendarOutlined />
@@ -255,6 +264,7 @@ export default function DoctorDashboard() {
         {/* 预约日历 */}
         <Col xs={24} lg={12}>
           <Card
+            className="medical-section-card"
             title={
               <Space>
                 <CalendarOutlined />
@@ -286,6 +296,7 @@ export default function DoctorDashboard() {
       <Row gutter={[24, 24]} style={{ marginTop: '24px' }}>
         <Col xs={24} lg={12}>
           <Card
+            className="medical-section-card"
             title={
               <Space>
                 <UserOutlined />
@@ -323,6 +334,7 @@ export default function DoctorDashboard() {
 
         <Col xs={24} lg={12}>
           <Card
+            className="medical-section-card"
             title={
               <Space>
                 <FileTextOutlined />

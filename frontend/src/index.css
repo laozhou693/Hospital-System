@@ -3,7 +3,17 @@
 @tailwind utilities;
 
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --color-primary: #1c7ed6;
+  --color-primary-dark: #155fa0;
+  --color-accent: #0f9d8f;
+  --color-bg: #eef5fb;
+  --color-card: #ffffff;
+  --color-border: #d9e6f2;
+  --color-text: #17324d;
+  --color-text-muted: #5f768a;
+  --color-surface: rgba(255, 255, 255, 0.82);
+
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
@@ -11,6 +21,40 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--color-text);
+  background:
+    radial-gradient(circle at top left, rgba(28, 126, 214, 0.16), transparent 34%),
+    radial-gradient(circle at top right, rgba(15, 157, 143, 0.12), transparent 28%),
+    linear-gradient(180deg, #f7fbff 0%, #eef5fb 100%);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+  background-size: 120px 120px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.3), transparent 75%);
+  opacity: 0.36;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(28, 126, 214, 0.18);
+  color: var(--color-text);
 }
 
 /* 关闭开发环境的 Vite 错误遮罩，避免阻断页面操作 */

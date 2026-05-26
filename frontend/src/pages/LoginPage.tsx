@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
-import { Card, Form, Input, Button, Select, message, Row, Col } from 'antd'
-import { UserOutlined, LockOutlined, PhoneOutlined } from '@ant-design/icons'
+import React from 'react'
+import { Card, Form, Input, Button, Select, message, Row, Col, Tag, Space } from 'antd'
+import { UserOutlined, LockOutlined, PhoneOutlined, HeartOutlined, ClockCircleOutlined, SafetyCertificateOutlined, CalendarOutlined, MedicineBoxOutlined, FileProtectOutlined, TeamOutlined } from '@ant-design/icons'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuthStore } from '../stores/authStore'
 
@@ -16,8 +16,32 @@ interface LoginForm {
 
 export default function LoginPage() {
   const [form] = Form.useForm<LoginForm>()
-  const { login, loading, user } = useAuthStore()
+  const { login, loading } = useAuthStore()
   const navigate = useNavigate()
+
+  const highlights = [
+    {
+      icon: <CalendarOutlined />,
+      title: '预约就诊',
+      subtitle: '统一管理挂号与排班'
+    },
+    {
+      icon: <MedicineBoxOutlined />,
+      title: '药房协同',
+      subtitle: '处方与库存联动处理'
+    },
+    {
+      icon: <FileProtectOutlined />,
+      title: '病历留痕',
+      subtitle: '诊疗过程可追溯'
+    }
+  ]
+
+  const metrics = [
+    { value: '24h', label: '持续服务' },
+    { value: '4 类', label: '角色入口' },
+    { value: '1 屏', label: '快速登录' },
+  ]
 
   const handleSubmit = async (values: LoginForm) => {
     try {
@@ -47,68 +71,80 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '20px'
-    }}>
-      <Row justify="center" align="middle" style={{ width: '100%', maxWidth: '1200px' }}>
-        <Col xs={24} sm={24} md={12}>
-          <div style={{ 
-            color: 'white', 
-            textAlign: 'center',
-            padding: '40px 20px'
-          }}>
-            <h1 style={{ fontSize: '48px', marginBottom: '24px', fontWeight: 'bold' }}>
-              医院管理系统
+    <div className="medical-login-page fade-in">
+      <Row align="middle" gutter={[24, 24]} style={{ width: '100%', maxWidth: '1440px', margin: '0 auto' }}>
+        <Col xs={24} lg={13}>
+          <section className="medical-brand-panel">
+            <Tag className="medical-brand-badge" icon={<SafetyCertificateOutlined />}>
+              医疗信息管理平台
+            </Tag>
+            <h1 className="medical-brand-title">
+              以更清晰的流程，
+              <br />
+              连接门诊、医生与药房。
             </h1>
-            <p style={{ fontSize: '18px', marginBottom: '32px', opacity: 0.9 }}>
-              智能化医疗管理，提升就医体验
+            <p className="medical-brand-desc">
+              面向医院场景的统一工作台，覆盖预约挂号、AI 辅助问诊、处方流转、药房配药与患者档案管理，让各角色在同一套界面里协同工作。
             </p>
-            <div style={{ 
-              background: 'rgba(255,255,255,0.1)', 
-              borderRadius: '12px', 
-              padding: '24px',
-              backdropFilter: 'blur(10px)',
-              textAlign: 'center'
-            }}>
-              <h3 style={{ marginBottom: '16px' }}>系统特色</h3>
-              <ul style={{ textAlign: 'center', paddingLeft: 0, listStyle: 'none', margin: 0 }}>
-                <li>多角色权限管理</li>
-                <li>智能预约系统</li>
-                <li>AI辅助问诊</li>
-                <li>电子处方管理</li>
-                <li>药品库存管理</li>
-              </ul>
+
+            <div className="medical-kpi-grid">
+              {metrics.map((item) => (
+                <div key={item.label} className="medical-kpi-card">
+                  <span className="medical-kpi-value">{item.value}</span>
+                  <div className="medical-kpi-label">{item.label}</div>
+                </div>
+              ))}
             </div>
-          </div>
+
+            <div className="medical-service-list">
+              {highlights.map((item) => (
+                <div key={item.title} className="medical-service-item card-hover">
+                  <div className="medical-service-icon">{item.icon}</div>
+                  <div className="medical-service-text">
+                    <span className="medical-service-title">{item.title}</span>
+                    <span className="medical-service-subtitle">{item.subtitle}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         </Col>
-        
-        <Col xs={24} sm={24} md={12}>
-          <Card
-            style={{
-              maxWidth: '400px',
-              margin: '0 auto',
-              borderRadius: '12px',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
-            }}
-            title={
-              <div style={{ textAlign: 'center' }}>
-                <h2 style={{ margin: 0, color: '#1890ff' }}>用户登录</h2>
-                <p style={{ margin: '8px 0 0 0', color: '#666', fontSize: '14px' }}>
-                  请输入您的登录信息
-                </p>
+
+        <Col xs={24} lg={11}>
+          <Card className="medical-login-card">
+            <div className="medical-login-header">
+              <div className="medical-login-icon">
+                <HeartOutlined style={{ fontSize: 24 }} />
               </div>
-            }
-          >
+              <div>
+                <div className="medical-login-title">用户登录</div>
+                <div className="medical-login-subtitle">
+                  请输入账号信息进入对应工作台，系统将按角色加载相应功能。
+                </div>
+              </div>
+            </div>
+
+            <div className="medical-login-chips">
+              <div className="medical-login-chip">
+                <span className="medical-login-chip-label">登录入口</span>
+                <span className="medical-login-chip-value">统一工作台</span>
+              </div>
+              <div className="medical-login-chip">
+                <span className="medical-login-chip-label">账号类型</span>
+                <span className="medical-login-chip-value">患者 / 医生 / 管理员</span>
+              </div>
+              <div className="medical-login-chip">
+                <span className="medical-login-chip-label">侧重点</span>
+                <span className="medical-login-chip-value">预约与诊疗协同</span>
+              </div>
+            </div>
+
             <Form
               form={form}
               onFinish={handleSubmit}
               layout="vertical"
               size="large"
+              className="medical-login-form"
             >
               <Form.Item
                 name="phone"
@@ -159,21 +195,22 @@ export default function LoginPage() {
                   htmlType="submit"
                   loading={loading}
                   block
-                  style={{ 
-                    background: 'linear-gradient(135deg, #1890ff 0%, #096dd9 100%)',
-                    border: 'none',
-                    height: '45px'
-                  }}
                 >
                   登录
                 </Button>
               </Form.Item>
 
-              <div style={{ textAlign: 'center' }}>
-                <span style={{ color: '#666' }}>还没有账号？</span>
-                <Link to="/register" style={{ marginLeft: '8px' }}>
-                  立即注册
-                </Link>
+              <div className="medical-login-footnote">
+                <Space size={10} wrap align="center">
+                  <TeamOutlined />
+                  <span>没有账号？</span>
+                  <Link to="/register">立即注册</Link>
+                </Space>
+              </div>
+
+              <div className="medical-login-footnote" style={{ marginTop: 8 }}>
+                <ClockCircleOutlined style={{ marginRight: 8 }} />
+                适用于患者、医生、管理员与药房人员的统一入口。
               </div>
             </Form>
           </Card>

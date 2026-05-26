@@ -1,6 +1,6 @@
 import React from 'react'
-import { Card, Form, Input, Button, Select, message, Row, Col } from 'antd'
-import { UserOutlined, LockOutlined, PhoneOutlined, UserAddOutlined } from '@ant-design/icons'
+import { Card, Form, Input, Button, Select, message, Row, Col, Tag, Space } from 'antd'
+import { UserOutlined, LockOutlined, PhoneOutlined, UserAddOutlined, SafetyCertificateOutlined, TeamOutlined, CheckCircleOutlined, ClockCircleOutlined } from '@ant-design/icons'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuthStore } from '../stores/authStore'
 
@@ -20,6 +20,12 @@ export default function RegisterPage() {
   const [form] = Form.useForm<RegisterForm>()
   const { register, loading } = useAuthStore()
   const navigate = useNavigate()
+
+  const highlights = [
+    { title: '患者可直接注册', subtitle: '快速进入预约和问诊流程', icon: <CheckCircleOutlined /> },
+    { title: '医生与药房需审核', subtitle: '保证院内账号安全合规', icon: <ClockCircleOutlined /> },
+    { title: '统一医院入口', subtitle: '一个账号对应一个工作角色', icon: <TeamOutlined /> },
+  ]
 
   const handleSubmit = async (values: RegisterForm) => {
     try {
@@ -55,66 +61,71 @@ export default function RegisterPage() {
   }
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '20px'
-    }}>
-      <Row justify="center" align="middle" style={{ width: '100%', maxWidth: '1200px' }}>
-        <Col xs={24} sm={24} md={12}>
-          <div style={{ 
-            color: 'white', 
-            textAlign: 'center',
-            padding: '40px 20px'
-          }}>
-            <h1 style={{ fontSize: '48px', marginBottom: '24px', fontWeight: 'bold' }}>
-              欢迎注册
+    <div className="medical-login-page fade-in">
+      <Row align="middle" gutter={[24, 24]} style={{ width: '100%', maxWidth: '1440px', margin: '0 auto' }}>
+        <Col xs={24} lg={13}>
+          <section className="medical-brand-panel">
+            <Tag className="medical-brand-badge" icon={<SafetyCertificateOutlined />}>
+              注册新账户
+            </Tag>
+            <h1 className="medical-brand-title">
+              创建医院系统账户，
+              <br />
+              进入对应的医疗工作流。
             </h1>
-            <p style={{ fontSize: '18px', marginBottom: '32px', opacity: 0.9 }}>
-              加入我们，享受智能化医疗服务
+            <p className="medical-brand-desc">
+              患者、医生、管理员和药房工作人员都在同一平台协作。按照角色注册后，系统会自动分配不同的工作入口和权限。
             </p>
-            <div style={{ 
-              background: 'rgba(255,255,255,0.1)', 
-              borderRadius: '12px', 
-              padding: '24px',
-              backdropFilter: 'blur(10px)'
-            }}>
-              <h3 style={{ marginBottom: '16px' }}>注册须知</h3>
-              <ul style={{ textAlign: 'left', paddingLeft: '20px' }}>
-                <li>患者：可直接注册使用</li>
-                <li>医生：注册后需管理员审核</li>
-                <li>药房工作人员：注册后需管理员审核</li>
-                <li>管理员：系统自动创建</li>
-              </ul>
+
+            <div className="medical-service-list">
+              {highlights.map((item) => (
+                <div key={item.title} className="medical-service-item card-hover">
+                  <div className="medical-service-icon">{item.icon}</div>
+                  <div className="medical-service-text">
+                    <span className="medical-service-title">{item.title}</span>
+                    <span className="medical-service-subtitle">{item.subtitle}</span>
+                  </div>
+                </div>
+              ))}
             </div>
-          </div>
+          </section>
         </Col>
-        
-        <Col xs={24} sm={24} md={12}>
-          <Card
-            style={{
-              maxWidth: '400px',
-              margin: '0 auto',
-              borderRadius: '12px',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
-            }}
-            title={
-              <div style={{ textAlign: 'center' }}>
-                <h2 style={{ margin: 0, color: '#1890ff' }}>用户注册</h2>
-                <p style={{ margin: '8px 0 0 0', color: '#666', fontSize: '14px' }}>
-                  创建您的账户
-                </p>
+
+        <Col xs={24} lg={11}>
+          <Card className="medical-login-card">
+            <div className="medical-login-header">
+              <div className="medical-login-icon">
+                <UserAddOutlined style={{ fontSize: 24 }} />
               </div>
-            }
-          >
+              <div>
+                <div className="medical-login-title">用户注册</div>
+                <div className="medical-login-subtitle">
+                  填写基本信息后即可创建账号，医生和药房工作人员将进入审核流程。
+                </div>
+              </div>
+            </div>
+
+            <div className="medical-login-chips">
+              <div className="medical-login-chip">
+                <span className="medical-login-chip-label">患者</span>
+                <span className="medical-login-chip-value">可直接注册</span>
+              </div>
+              <div className="medical-login-chip">
+                <span className="medical-login-chip-label">医生/药房</span>
+                <span className="medical-login-chip-value">需管理员审核</span>
+              </div>
+              <div className="medical-login-chip">
+                <span className="medical-login-chip-label">管理员</span>
+                <span className="medical-login-chip-value">系统预置或创建</span>
+              </div>
+            </div>
+
             <Form
               form={form}
               onFinish={handleSubmit}
               layout="vertical"
               size="large"
+              className="medical-login-form"
             >
               <Form.Item
                 name="name"
@@ -194,21 +205,16 @@ export default function RegisterPage() {
                   htmlType="submit"
                   loading={loading}
                   block
-                  style={{ 
-                    background: 'linear-gradient(135deg, #1890ff 0%, #096dd9 100%)',
-                    border: 'none',
-                    height: '45px'
-                  }}
                 >
                   注册
                 </Button>
               </Form.Item>
 
-              <div style={{ textAlign: 'center' }}>
-                <span style={{ color: '#666' }}>已有账号？</span>
-                <Link to="/login" style={{ marginLeft: '8px' }}>
-                  立即登录
-                </Link>
+              <div className="medical-login-footnote">
+                <Space size={10} wrap align="center">
+                  <span>已有账号？</span>
+                  <Link to="/login">立即登录</Link>
+                </Space>
               </div>
             </Form>
           </Card>
