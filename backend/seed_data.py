@@ -226,24 +226,27 @@ def seed_faker_data(db: Session):
     
     if current_patient_count < 20:
         print(f"  当前患者数量 ({current_patient_count}) 不足 20，正在补充...")
-        for i in range(20 - current_patient_count):
-            phone = f"135{str(i + current_patient_count + 100).zfill(8)}"
-            new_user = models.User(
-                phone=phone,
-                password=get_password_hash("123456"),
-                role=models.UserRole.user,
-                status=models.UserStatus.active
-            )
-            db.add(new_user)
-            db.flush()
-            
-            profile = models.PatientProfile(
-                user_id=new_user.id,
-                name=fake.name(),
-                id_card=fake.ssn(),
-                email=fake.email()
-            )
-            db.add(profile)
+        for i in range(20):
+            idx = i + 1
+            phone = f"13600136{str(idx).zfill(3)}"
+            exists = db.query(models.User).filter(models.User.phone == phone).first()
+            if not exists:
+                new_user = models.User(
+                    phone=phone,
+                    password=get_password_hash("123456"),
+                    role=models.UserRole.user,
+                    status=models.UserStatus.active
+                )
+                db.add(new_user)
+                db.flush()
+                
+                profile = models.PatientProfile(
+                    user_id=new_user.id,
+                    name=f"test{idx}",
+                    id_card=fake.ssn(),
+                    email=f"test{idx}@example.com"
+                )
+                db.add(profile)
 
     db.commit()
     
@@ -275,9 +278,9 @@ def main():
         init_db()
         seed_from_json(db)
         seed_faker_data(db)
-        print("\n✅ 所有数据初始化成功！")
+        print("\nAll data initialized successfully!")
     except Exception as e:
-        print(f"\n❌ 数据初始化失败: {e}")
+        print(f"\nData initialization failed: {e}")
         db.rollback()
     finally:
         db.close()

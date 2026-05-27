@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { Table, Tag, Button, Modal, Form, Input, Select, Space, message, Card, Row, Col, Statistic, Tabs } from 'antd'
-import { CheckOutlined, CloseOutlined, EyeOutlined, UserOutlined, ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons'
+import { Table, Tag, Button, Modal, Form, Input, Select, Space, message, Card, Row, Col, Statistic, Tabs, Avatar } from 'antd'
+import { CheckOutlined, CloseOutlined, EyeOutlined, UserOutlined, ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, FilterOutlined, AuditOutlined } from '@ant-design/icons'
 import api from '../../lib/api'
 import { logAudit } from '../../lib/audit'
 import dayjs from 'dayjs'
@@ -10,13 +10,11 @@ dayjs.locale('zh-cn')
 
 const { TextArea } = Input
 const { Option } = Select
-const { TabPane } = Tabs
 
 interface User {
   id: string
   name: string
   phone: string
-  
   role: 'patient' | 'doctor' | 'pharmacist' | 'admin'
   status: 'pending' | 'approved' | 'rejected'
   created_at: string
@@ -100,7 +98,7 @@ const UserReview: React.FC = () => {
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, status: 'approved' } : u))
       if (selectedUser?.id === userId) setSelectedUser({ ...selectedUser, status: 'approved' })
       try { await logAudit('approve', 'review', { id: userId }) } catch {}
-      message.success('审核通过')
+      message.success('审核已通过，该账号已激活')
     } catch (e: any) {
       message.error(e?.message || '审核通过失败')
     }
@@ -112,7 +110,7 @@ const UserReview: React.FC = () => {
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, status: 'rejected', rejection_reason: reason } : u))
       if (selectedUser?.id === userId) setSelectedUser({ ...selectedUser, status: 'rejected', rejection_reason: reason })
       try { await logAudit('reject', 'review', { id: userId, reason }) } catch {}
-      message.success('已拒绝该用户')
+      message.success('已拒绝该用户申请')
     } catch (e: any) {
       message.error(e?.message || '拒绝失败')
     }
@@ -139,8 +137,9 @@ const UserReview: React.FC = () => {
     Modal.confirm({
       title: '批量拒绝',
       content: (
-        <Input placeholder="请输入拒绝原因" onChange={(e) => { reason = e.target.value }} />
+        <Input placeholder="请输入拒绝原因" onChange={(e) => { reason = e.target.value }} className="mt-3 rounded-lg" />
       ),
+      okButtonProps: { className: 'bg-rose-600 hover:bg-rose-700 border-none' },
       onOk: async () => {
         if (!reason) { message.error('请输入拒绝原因'); return }
         try {
@@ -172,56 +171,43 @@ const UserReview: React.FC = () => {
         await handleReject(selectedUser.id, values.rejection_reason || '')
       }
       setModalVisible(false)
-  } catch (error) {
-    console.error('更新用户状态失败:', error)
-    message.error('更新用户状态失败')
-  }
+    } catch (error) {
+      console.error('更新用户状态失败:', error)
+      message.error('更新用户状态失败')
+    }
   }
 
   const getRoleDisplayName = (role: string) => {
     switch (role) {
-      case 'admin':
-        return '管理员'
-      case 'doctor':
-        return '医生'
-      case 'patient':
-        return '患者'
-      case 'pharmacist':
-        return '药房工作人员'
-      default:
-        return role
+      case 'admin': return '管理员'
+      case 'doctor': return '医师 / 医生'
+      case 'patient': return '注册患者'
+      case 'pharmacist': return '药房人员'
+      default: return role
     }
   }
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending':
-        return 'orange'
-      case 'approved':
-        return 'green'
-      case 'rejected':
-        return 'red'
-      default:
-        return 'default'
+      case 'pending': return 'orange'
+      case 'approved': return 'green'
+      case 'rejected': return 'red'
+      default: return 'default'
     }
   }
 
   const getStatusText = (status: string) => {
     switch (status) {
-      case 'pending':
-        return '待审核'
-      case 'approved':
-        return '已通过'
-      case 'rejected':
-        return '已拒绝'
-      default:
-        return status
+      case 'pending': return '待审核'
+      case 'approved': return '已通过'
+      case 'rejected': return '已拒绝'
+      default: return status
     }
   }
 
   const filteredUsers = users
 
-  const statistics = {
+  const stats = {
     total: users.length,
     pending: users.filter(u => u.status === 'pending').length,
     approved: users.filter(u => u.status === 'approved').length,
@@ -230,75 +216,89 @@ const UserReview: React.FC = () => {
 
   const columns = [
     {
-      title: '用户信息',
+      title: '申请人信息',
       key: 'user',
       render: (record: User) => (
-        <div>
-          <div className="font-medium">{record.name}</div>
-          <div className="text-gray-500 text-sm">{record.phone}</div>
-          
+        <div className="flex items-center gap-2.5">
+          <Avatar className="bg-teal-50 text-teal-800 font-semibold" size="default">
+            {record.name.substring(0, 1)}
+          </Avatar>
+          <div>
+            <div className="font-semibold text-teal-950 text-sm">{record.name}</div>
+            <div className="text-gray-400 text-xs font-mono mt-0.5">{record.phone}</div>
+          </div>
         </div>
       )
     },
     {
-      title: '角色',
+      title: '申请角色',
       dataIndex: 'role',
       key: 'role',
-      render: (role: string) => (
-        <Tag color="blue">{getRoleDisplayName(role)}</Tag>
-      )
+      render: (role: string) => {
+        let color = 'default'
+        if (role === 'doctor') color = 'teal'
+        else if (role === 'pharmacist') color = 'indigo'
+        else if (role === 'admin') color = 'purple'
+        else color = 'cyan'
+        return <Tag color={color} className="rounded-full px-2 py-0.5 text-xs font-medium">{getRoleDisplayName(role)}</Tag>
+      }
     },
     {
-      title: '状态',
+      title: '当前状态',
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{getStatusText(status)}</Tag>
+        <Tag color={getStatusColor(status)} className="rounded-full px-2.5 py-0.5 text-xs font-medium">{getStatusText(status)}</Tag>
       )
     },
     {
-      title: '注册时间',
+      title: '申请时间',
       dataIndex: 'created_at',
       key: 'created_at',
       render: (text: string) => (
-        <span>{dayjs(text).format('MM月DD日 HH:mm')}</span>
+        <span className="text-gray-400 text-xs">{dayjs(text).format('YYYY-MM-DD HH:mm')}</span>
       )
     },
     {
       title: '操作',
       key: 'action',
       render: (record: User) => (
-        <Space>
+        <Space size="middle">
           <Button
             type="text"
+            className="text-teal-600 hover:text-teal-700 hover:bg-teal-50 flex items-center gap-1 font-medium text-xs rounded-lg"
             icon={<EyeOutlined />}
             onClick={() => handleViewDetails(record)}
           >
-            查看详情
+            资质审核
           </Button>
           {record.status === 'pending' && (
             <>
               <Button
-                type="primary"
+                type="text"
                 size="small"
                 icon={<CheckOutlined />}
+                className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg text-xs font-semibold"
                 onClick={() => handleApprove(record.id)}
               >
                 通过
               </Button>
               <Button
+                type="text"
                 danger
                 size="small"
                 icon={<CloseOutlined />}
+                className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-xs font-semibold"
                 onClick={() => {
                   Modal.confirm({
-                    title: '拒绝用户',
-                    content: '确定要拒绝这个用户吗？',
-                    onOk: () => handleReject(record.id, '不符合要求')
+                    title: '拒绝注册申请',
+                    content: '确认驳回此员工账号激活申请吗？',
+                    okButtonProps: { className: 'bg-rose-650 hover:bg-rose-700 border-none' },
+                    onOk: () => handleReject(record.id, '不符合执业资质要求')
                   })
                 }}
               >
-                拒绝
+                驳回
               </Button>
             </>
           )}
@@ -308,103 +308,127 @@ const UserReview: React.FC = () => {
   ]
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold mb-2">用户审核</h1>
-        <p className="text-gray-600">管理系统用户注册申请</p>
+    <div className="p-6 max-w-7xl mx-auto space-y-6">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-2xl font-bold text-gray-800 mb-1 flex items-center gap-2">
+          <AuditOutlined className="text-teal-600" /> 用户注册与资质审核
+        </h1>
+        <p className="text-gray-500 text-sm">为新入驻系统的医生与药房工作人员审核执业执照或登记信息，决定是否批准入驻以开通账号。</p>
       </div>
 
-      {/* 统计卡片 */}
-      <Row gutter={16} className="mb-6">
-        <Col span={6}>
-          <Card>
+      {/* Stats Cards */}
+      <Row gutter={[16, 16]}>
+        <Col xs={12} sm={6}>
+          <Card className="hover-up border-none shadow-sm">
             <Statistic
-              title="总用户数"
-              value={statistics.total}
-              prefix={<UserOutlined />}
+              title={<span className="text-gray-500 font-medium">总申请书</span>}
+              value={stats.total}
+              prefix={<UserOutlined className="text-teal-600 mr-1" />}
+              valueStyle={{ color: '#0d9488', fontWeight: 700 }}
             />
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
+        <Col xs={12} sm={6}>
+          <Card className="hover-up border-none shadow-sm">
             <Statistic
-              title="待审核"
-              value={statistics.pending}
-              valueStyle={{ color: '#fa8c16' }}
-              prefix={<ClockCircleOutlined />}
+              title={<span className="text-gray-500 font-medium">待审核申请</span>}
+              value={stats.pending}
+              valueStyle={{ color: '#d97706', fontWeight: 700 }}
+              prefix={<ClockCircleOutlined className="text-amber-600 mr-1" />}
             />
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
+        <Col xs={12} sm={6}>
+          <Card className="hover-up border-none shadow-sm">
             <Statistic
-              title="已通过"
-              value={statistics.approved}
-              valueStyle={{ color: '#52c41a' }}
-              prefix={<CheckCircleOutlined />}
+              title={<span className="text-gray-500 font-medium">已激活账号</span>}
+              value={stats.approved}
+              valueStyle={{ color: '#059669', fontWeight: 700 }}
+              prefix={<CheckCircleOutlined className="text-emerald-600 mr-1" />}
             />
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
+        <Col xs={12} sm={6}>
+          <Card className="hover-up border-none shadow-sm">
             <Statistic
-              title="已拒绝"
-              value={statistics.rejected}
-              valueStyle={{ color: '#cf1322' }}
-              prefix={<CloseCircleOutlined />}
+              title={<span className="text-gray-500 font-medium">已驳回申请</span>}
+              value={stats.rejected}
+              valueStyle={{ color: '#e11d48', fontWeight: 700 }}
+              prefix={<CloseCircleOutlined className="text-rose-600 mr-1" />}
             />
           </Card>
         </Col>
       </Row>
 
-      {/* 筛选器 */}
-      <Card className="mb-6">
-        <div className="flex gap-4 items-center mb-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">状态筛选</label>
+      {/* Filter Options */}
+      <Card className="shadow-sm border border-gray-100 rounded-xl glass-card">
+        <Row gutter={[16, 16]} align="middle">
+          <Col xs={24} sm={8}>
+            <div className="text-xs text-gray-400 mb-1 flex items-center gap-1"><FilterOutlined /> 审核状态</div>
             <Select
               value={activeTab}
               onChange={(v) => setActiveTab(v as 'all' | User['status'])}
-              style={{ width: 120 }}
+              style={{ width: '100%' }}
+              className="rounded-lg"
             >
-              <Option value="all">全部</Option>
-              <Option value="pending">待审核</Option>
-              <Option value="approved">已通过</Option>
-              <Option value="rejected">已拒绝</Option>
+              <Option value="all">显示全部申请</Option>
+              <Option value="pending">待审核申请</Option>
+              <Option value="approved">审核已通过</Option>
+              <Option value="rejected">已拒绝/已驳回</Option>
             </Select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">角色筛选</label>
+          </Col>
+          <Col xs={24} sm={8}>
+            <div className="text-xs text-gray-400 mb-1 flex items-center gap-1"><FilterOutlined /> 申请角色</div>
             <Select
               value={roleFilter}
               onChange={(v) => setRoleFilter(v as 'all' | 'doctor' | 'pharmacist')}
-              style={{ width: 160 }}
+              style={{ width: '100%' }}
+              className="rounded-lg"
             >
-              <Option value="all">全部可审核角色</Option>
-              <Option value="doctor">医生</Option>
+              <Option value="all">全部角色</Option>
+              <Option value="doctor">医生资质</Option>
               <Option value="pharmacist">药房工作人员</Option>
             </Select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">搜索用户</label>
+          </Col>
+          <Col xs={24} sm={8}>
+            <div className="text-xs text-gray-400 mb-1 flex items-center gap-1">搜索申请人</div>
             <Input
-              placeholder="输入姓名或手机号"
+              placeholder="请输入申请人姓名或手机号"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              style={{ width: 200 }}
               allowClear
+              className="rounded-lg"
             />
-          </div>
-        </div>
+          </Col>
+        </Row>
       </Card>
 
-      {/* 用户列表 */}
-      <Card extra={
-        <Space>
-          <Button disabled={selectedRowKeys.length === 0} onClick={handleBatchApprove} type="primary">批量通过</Button>
-          <Button disabled={selectedRowKeys.length === 0} onClick={handleBatchReject} danger>批量拒绝</Button>
-        </Space>
-      }>
+      {/* Table Card */}
+      <Card 
+        className="shadow-sm border border-gray-100 rounded-xl overflow-hidden glass-card"
+        extra={
+          <Space>
+            <Button 
+              disabled={selectedRowKeys.length === 0} 
+              onClick={handleBatchApprove} 
+              type="primary"
+              className="bg-teal-600 hover:bg-teal-700 border-none rounded-lg text-xs"
+            >
+              批量通过
+            </Button>
+            <Button 
+              disabled={selectedRowKeys.length === 0} 
+              onClick={handleBatchReject} 
+              danger
+              type="primary"
+              className="bg-rose-600 hover:bg-rose-700 border-none rounded-lg text-xs"
+            >
+              批量驳回
+            </Button>
+          </Space>
+        }
+      >
         <Table
           columns={columns}
           dataSource={filteredUsers}
@@ -416,130 +440,134 @@ const UserReview: React.FC = () => {
             total,
             showSizeChanger: true,
             pageSizeOptions: ['10','20','50','100'],
-            showTotal: (t) => `共 ${t} 条记录`,
+            showTotal: (t) => `共 ${t} 份申请记录`,
             onChange: (p, ps) => { setPage(p); setPageSize(ps) }
           }}
           rowSelection={{
             selectedRowKeys,
             onChange: (keys) => setSelectedRowKeys(keys)
           }}
-          locale={{ emptyText: '当前无用户' }}
+          locale={{ emptyText: '暂无符合条件的成员申请' }}
         />
       </Card>
 
-      {/* 用户详情模态框 */}
+      {/* Details/Audit form modal */}
       <Modal
-        title="用户详情"
+        title={null}
         visible={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={[
-          <Button key="cancel" onClick={() => setModalVisible(false)}>
-            关闭
+          <Button key="cancel" className="rounded-lg" onClick={() => setModalVisible(false)}>
+            关闭详情
           </Button>
         ]}
-        width={600}
+        width={620}
+        centered
+        bodyStyle={{ padding: '24px' }}
       >
         {selectedUser && (
           <Form
             form={form}
             layout="vertical"
             onFinish={handleSubmitReview}
+            className="space-y-4"
           >
-            <div className="mb-4 p-4 bg-gray-50 rounded-lg">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm text-gray-600">姓名</label>
-                  <div className="font-medium">{selectedUser.name}</div>
-                </div>
-                <div>
-                  <label className="text-sm text-gray-600">手机号</label>
-                  <div className="font-medium">{selectedUser.phone}</div>
-                </div>
-                <div>
-                  <label className="text-sm text-gray-600">角色</label>
-                  <div>
-                    <Tag color="blue">{getRoleDisplayName(selectedUser.role)}</Tag>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm text-gray-600">状态</label>
-                  <div>
-                    <Tag color={getStatusColor(selectedUser.status)}>
-                      {getStatusText(selectedUser.status)}
-                    </Tag>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm text-gray-600">注册时间</label>
-                  <div className="font-medium">{dayjs(selectedUser.created_at).format('YYYY年MM月DD日 HH:mm')}</div>
-                </div>
-                {selectedUser.age && (
-                  <div>
-                    <label className="text-sm text-gray-600">年龄</label>
-                    <div className="font-medium">{selectedUser.age}岁</div>
-                  </div>
-                )}
-                {selectedUser.gender && (
-                  <div>
-                    <label className="text-sm text-gray-600">性别</label>
-                    <div className="font-medium">{selectedUser.gender}</div>
-                  </div>
-                )}
-              </div>
+            <div className="pb-3 border-b border-gray-100 flex items-center gap-2">
+              <AuditOutlined className="text-teal-600 text-lg" />
+              <h3 className="text-base font-bold text-gray-800 m-0">执业人员入驻资质审核</h3>
             </div>
 
-            {selectedUser.specialization && (
-              <Form.Item label="专业领域">
-                <Input value={selectedUser.specialization} disabled />
-              </Form.Item>
-            )}
+            <div className="p-4 bg-teal-50/20 rounded-xl border border-teal-500/5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm text-gray-600">
+              <div>
+                <span className="text-gray-400 block text-xs">申请姓名</span>
+                <span className="font-semibold text-teal-950">{selectedUser.name}</span>
+              </div>
+              <div>
+                <span className="text-gray-400 block text-xs">联系电话</span>
+                <span className="font-semibold font-mono text-teal-950">{selectedUser.phone}</span>
+              </div>
+              <div>
+                <span className="text-gray-400 block text-xs">申请岗位</span>
+                <Tag color="blue" className="m-0 rounded">{getRoleDisplayName(selectedUser.role)}</Tag>
+              </div>
+              <div>
+                <span className="text-gray-400 block text-xs">当前状态</span>
+                <Tag color={getStatusColor(selectedUser.status)} className="m-0 rounded-full px-2 text-xs">
+                  {getStatusText(selectedUser.status)}
+                </Tag>
+              </div>
+              {selectedUser.created_at && (
+                <div className="col-span-2">
+                  <span className="text-gray-400 block text-xs">提交申请时间</span>
+                  <span className="font-semibold text-gray-800">{dayjs(selectedUser.created_at).format('YYYY-MM-DD HH:mm:ss')}</span>
+                </div>
+              )}
+            </div>
 
-            {selectedUser.license_number && (
-              <Form.Item label="执业证书号">
-                <Input value={selectedUser.license_number} disabled />
-              </Form.Item>
-            )}
-
-            {selectedUser.department && (
-              <Form.Item label="所属科室">
-                <Input value={selectedUser.department} disabled />
-              </Form.Item>
+            {/* Extra profile documents */}
+            {(selectedUser.specialization || selectedUser.license_number || selectedUser.department) && (
+              <Card title="执业资格文件/科室挂靠" size="small" className="border border-gray-100 rounded-lg">
+                <Row gutter={[12, 12]}>
+                  {selectedUser.department && (
+                    <Col span={12}>
+                      <span className="text-gray-400 block text-xs">挂靠科室</span>
+                      <span className="font-semibold text-gray-800">{selectedUser.department}</span>
+                    </Col>
+                  )}
+                  {selectedUser.specialization && (
+                    <Col span={12}>
+                      <span className="text-gray-400 block text-xs">诊疗专长</span>
+                      <span className="font-semibold text-gray-800">{selectedUser.specialization}</span>
+                    </Col>
+                  )}
+                  {selectedUser.license_number && (
+                    <Col span={24} className="mt-1">
+                      <span className="text-gray-400 block text-xs">执业资格许可证号</span>
+                      <span className="font-mono font-semibold text-indigo-950 bg-indigo-50 px-2 py-0.5 rounded text-xs select-text">{selectedUser.license_number}</span>
+                    </Col>
+                  )}
+                </Row>
+              </Card>
             )}
 
             {selectedUser.rejection_reason && (
-              <Form.Item label="拒绝原因">
-                <TextArea value={selectedUser.rejection_reason} disabled rows={3} />
+              <Form.Item label="驳回原因">
+                <TextArea value={selectedUser.rejection_reason} disabled rows={2} className="rounded-lg" />
               </Form.Item>
             )}
 
             {selectedUser.approval_notes && (
-              <Form.Item label="审核备注">
-                <TextArea value={selectedUser.approval_notes} disabled rows={3} />
+              <Form.Item label="审核备忘">
+                <TextArea value={selectedUser.approval_notes} disabled rows={2} className="rounded-lg" />
               </Form.Item>
             )}
 
             {selectedUser.status === 'pending' && (
-              <>
-                <Form.Item
-                  label="审核状态"
-                  name="status"
-                  rules={[{ required: true, message: '请选择审核状态' }]}
-                >
-                  <Select placeholder="选择审核结果">
-                    <Option value="approved">通过</Option>
-                    <Option value="rejected">拒绝</Option>
-                  </Select>
-                </Form.Item>
+              <div className="border-t border-gray-100 pt-4 space-y-4">
+                <Row gutter={16}>
+                  <Col span={12}>
+                    <Form.Item
+                      label="审核裁决"
+                      name="status"
+                      rules={[{ required: true, message: '请裁决是否批准' }]}
+                    >
+                      <Select placeholder="选择审核裁决" className="rounded-lg">
+                        <Option value="approved">批准入驻 (Approve)</Option>
+                        <Option value="rejected">驳回申请 (Reject)</Option>
+                      </Select>
+                    </Form.Item>
+                  </Col>
+                </Row>
 
                 <Form.Item
-                  label="拒绝原因"
+                  label="驳回原因 (仅在驳回时必填)"
                   name="rejection_reason"
                   dependencies={['status']}
                   rules={[
                     ({ getFieldValue }) => ({
                       validator(_, value) {
                         if (getFieldValue('status') === 'rejected' && !value) {
-                          return Promise.reject(new Error('请输入拒绝原因'))
+                          return Promise.reject(new Error('请输入驳回原因'))
                         }
                         return Promise.resolve()
                       }
@@ -548,29 +576,29 @@ const UserReview: React.FC = () => {
                 >
                   <TextArea 
                     rows={3} 
-                    placeholder="请输入拒绝原因"
-                    disabled={form.getFieldValue('status') !== 'rejected'}
+                    placeholder="请输入详细的驳回理由，如：提供证书与登记执照名称不符。"
+                    className="rounded-lg"
                   />
                 </Form.Item>
 
                 <Form.Item
-                  label="审核备注"
+                  label="审核备忘录"
                   name="approval_notes"
                 >
-                  <TextArea rows={3} placeholder="请输入审核备注（可选）" />
+                  <TextArea rows={2} placeholder="可在此输入审核备忘，仅内部管理可见" className="rounded-lg" />
                 </Form.Item>
 
-                <Form.Item>
+                <Form.Item className="mb-0">
                   <Space>
-                    <Button type="primary" htmlType="submit">
-                      保存审核结果
+                    <Button type="primary" htmlType="submit" className="bg-teal-600 hover:bg-teal-700 border-none rounded-lg px-6 font-semibold">
+                      递交审核裁决
                     </Button>
-                    <Button onClick={() => setModalVisible(false)}>
+                    <Button className="rounded-lg" onClick={() => setModalVisible(false)}>
                       取消
                     </Button>
                   </Space>
                 </Form.Item>
-              </>
+              </div>
             )}
           </Form>
         )}
@@ -580,3 +608,4 @@ const UserReview: React.FC = () => {
 }
 
 export default UserReview
+

@@ -12,7 +12,8 @@ import {
   Avatar,
   Badge,
   Timeline,
-  Empty
+  Empty,
+  Tooltip
 } from 'antd'
 import {
   CalendarOutlined,
@@ -22,7 +23,10 @@ import {
   CheckCircleOutlined,
   ExclamationCircleOutlined,
   UsergroupAddOutlined,
-  FileTextOutlined
+  FileTextOutlined,
+  SmileOutlined,
+  TeamOutlined,
+  FormOutlined
 } from '@ant-design/icons'
 import api from '../../lib/api'
 import { useAuthStore } from '../../stores/authStore'
@@ -48,8 +52,6 @@ export default function DoctorDashboard() {
   const fetchTodayAppointments = async () => {
     try {
       const today = dayjs().format('YYYY-MM-DD')
-      // date_to is exclusive in backend logic: q = q.filter(models.DoctorSchedule.date < dtt)
-      // So to get today's appointments, we need date_from=today and date_to=tomorrow
       const tomorrow = dayjs().add(1, 'day').format('YYYY-MM-DD')
       const res = await api.get(`/appointments/doctor/${user?.id}`, {
         params: {
@@ -57,7 +59,6 @@ export default function DoctorDashboard() {
           date_to: tomorrow
         }
       })
-      // Ensure res.data is an array
       setTodayAppointments(Array.isArray(res.data) ? res.data : [])
     } catch (error) {
       console.error('Error fetching today appointments:', error)
@@ -106,30 +107,29 @@ export default function DoctorDashboard() {
 
   // 获取预约时间段
   const getAppointmentTime = (time: string) => {
-    // time format is "HH:mm-HH:mm" or just "HH:mm"
     return time
   }
 
   // 获取预约状态标签
   const getAppointmentStatus = (status: string) => {
     const statusMap = {
-      scheduled: { color: 'blue', text: '已预约' },
-      completed: { color: 'green', text: '已完成' },
-      cancelled: { color: 'red', text: '已取消' }
+      scheduled: { color: 'processing', text: '已预约' },
+      completed: { color: 'success', text: '已完成' },
+      cancelled: { color: 'error', text: '已取消' }
     }
     const statusInfo = statusMap[status as keyof typeof statusMap]
-    return <Tag color={statusInfo?.color}>{statusInfo?.text}</Tag>
+    return <Tag color={statusInfo?.color} className="rounded-full px-2">{statusInfo?.text}</Tag>
   }
 
   // 获取处方状态标签
   const getPrescriptionStatus = (status: string) => {
     const statusMap = {
       pending: { color: 'orange', text: '待支付' },
-      paid: { color: 'blue', text: '已支付' },
-      dispensed: { color: 'green', text: '已发药' }
+      paid: { color: 'processing', text: '已支付' },
+      dispensed: { color: 'success', text: '已发药' }
     }
     const statusInfo = statusMap[status as keyof typeof statusMap]
-    return <Tag color={statusInfo?.color}>{statusInfo?.text}</Tag>
+    return <Tag color={statusInfo?.color} className="rounded-full px-2">{statusInfo?.text}</Tag>
   }
 
   useEffect(() => {
@@ -152,7 +152,7 @@ export default function DoctorDashboard() {
     const events = upcomingAppointments.map(appointment => ({
       date: appointment.appointment_date,
       content: (
-        <div style={{ fontSize: '12px' }}>
+        <div className="text-[11px] truncate">
           <Badge status="processing" text={`${getAppointmentTime(appointment.appointment_time)} ${appointment.patient_name}`} />
         </div>
       )
@@ -161,46 +161,75 @@ export default function DoctorDashboard() {
   }
 
   return (
-    <div style={{ padding: '24px' }}>
-      {/* 统计卡片 */}
-      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
+    <div className="p-6 max-w-7xl mx-auto space-y-6">
+      {/* Welcome Banner */}
+      <div className="bg-gradient-to-r from-teal-700 via-teal-800 to-indigo-800 text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+        <div className="absolute right-10 bottom-[-30px] text-white/5 text-9xl font-black select-none pointer-events-none">
+          Doctor
+        </div>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Avatar 
+              size={64} 
+              className="bg-teal-100 text-teal-800 font-bold border-2 border-teal-500/20 shadow-inner flex items-center justify-center text-2xl"
+            >
+              {user?.name?.substring(0, 2) || 'Dr'}
+            </Avatar>
+            <div>
+              <h1 className="text-2xl font-bold text-white mb-1">
+                欢迎回来，{user?.name || '医生'} 医生！
+              </h1>
+              <p className="text-teal-100/80 text-sm flex items-center gap-1.5">
+                <SmileOutlined /> 今天您有 <span className="font-bold text-white underline">{statistics.todayAppointments}</span> 个患者预约。请妥善安排问诊时间。
+              </p>
+            </div>
+          </div>
+          <div className="bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/10 text-right md:text-left">
+            <div className="text-teal-200 text-xs uppercase tracking-wider font-semibold">今日日期</div>
+            <div className="text-sm font-bold mt-0.5">{dayjs().format('YYYY年MM月DD日 dddd')}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <Row gutter={[16, 16]}>
         <Col xs={12} sm={6}>
-          <Card>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-br from-teal-50 to-white">
             <Statistic
-              title="今日预约"
+              title={<span className="text-teal-700 font-medium">今日预约</span>}
               value={statistics.todayAppointments}
-              prefix={<CalendarOutlined />}
-              valueStyle={{ color: '#1890ff' }}
+              prefix={<CalendarOutlined className="text-teal-600 mr-1" />}
+              valueStyle={{ color: '#0d9488', fontWeight: 700 }}
             />
           </Card>
         </Col>
         <Col xs={12} sm={6}>
-          <Card>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-br from-indigo-50 to-white">
             <Statistic
-              title="本周预约"
+              title={<span className="text-indigo-700 font-medium">本周预约</span>}
               value={statistics.weekAppointments}
-              prefix={<UsergroupAddOutlined />}
-              valueStyle={{ color: '#52c41a' }}
+              prefix={<UsergroupAddOutlined className="text-indigo-600 mr-1" />}
+              valueStyle={{ color: '#4f46e5', fontWeight: 700 }}
             />
           </Card>
         </Col>
         <Col xs={12} sm={6}>
-          <Card>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-br from-amber-50 to-white">
             <Statistic
-              title="待处理处方"
+              title={<span className="text-amber-700 font-medium">待配药处方</span>}
               value={statistics.pendingPrescriptions}
-              prefix={<MedicineBoxOutlined />}
-              valueStyle={{ color: '#faad14' }}
+              prefix={<MedicineBoxOutlined className="text-amber-600 mr-1" />}
+              valueStyle={{ color: '#d97706', fontWeight: 700 }}
             />
           </Card>
         </Col>
         <Col xs={12} sm={6}>
-          <Card>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-br from-purple-50 to-white">
             <Statistic
-              title="总患者数"
+              title={<span className="text-purple-700 font-medium">总就诊人数</span>}
               value={statistics.totalPatients}
-              prefix={<UserOutlined />}
-              valueStyle={{ color: '#722ed1' }}
+              prefix={<TeamOutlined className="text-purple-600 mr-1" />}
+              valueStyle={{ color: '#7c3aed', fontWeight: 700 }}
             />
           </Card>
         </Col>
@@ -210,44 +239,52 @@ export default function DoctorDashboard() {
         {/* 今日预约 */}
         <Col xs={24} lg={12}>
           <Card
+            className="shadow-sm rounded-xl border border-gray-100 h-[480px] overflow-y-auto"
             title={
-              <Space>
-                <CalendarOutlined />
-                <span>今日预约</span>
-                <Badge count={todayAppointments.length} showZero />
-              </Space>
+              <div className="flex justify-between items-center w-full">
+                <span className="flex items-center gap-2 text-gray-800 font-bold">
+                  <ClockCircleOutlined className="text-teal-600" />
+                  <span>今日门诊预约</span>
+                </span>
+                <Badge count={todayAppointments.length} className="site-badge-count-4" style={{ backgroundColor: '#0d9488' }} />
+              </div>
             }
-            style={{ height: '100%' }}
           >
             {todayAppointments.length > 0 ? (
-              <Timeline>
+              <Timeline className="mt-2 pr-2">
                 {todayAppointments.map(appointment => (
                   <Timeline.Item
                     key={appointment.id}
-                    color="blue"
-                    dot={<ClockCircleOutlined />}
+                    color="teal"
+                    dot={<ClockCircleOutlined className="text-teal-600 text-base" />}
                   >
-                    <Space direction="vertical" style={{ width: '100%' }}>
-                      <div>
-                        <strong>{getAppointmentTime(appointment.appointment_time)}</strong>
-                        <span style={{ marginLeft: '8px' }}>
-                          {appointment.patient_name}
-                        </span>
+                    <div className="bg-gray-50/50 hover:bg-teal-50/20 p-3 rounded-lg border border-gray-100 transition-all duration-200">
+                      <div className="flex justify-between items-start mb-1.5">
+                        <span className="font-bold text-gray-800 text-sm">{getAppointmentTime(appointment.appointment_time)}</span>
+                        <Tag color={appointment.status === 'scheduled' ? 'processing' : 'default'} className="m-0 rounded text-[10px]">
+                          {appointment.status === 'scheduled' ? '候诊中' : appointment.status}
+                        </Tag>
                       </div>
-                      <div style={{ color: '#666', fontSize: '12px' }}>
-                        电话: {appointment.patient_phone}
+                      <div className="flex items-center gap-2 mb-1">
+                        <Avatar size="small" icon={<UserOutlined />} className="bg-teal-700 text-white" />
+                        <span className="font-semibold text-teal-900">{appointment.patient_name}</span>
+                      </div>
+                      <div className="text-xs text-gray-400">
+                        联系电话: <span className="font-mono text-gray-600">{appointment.patient_phone}</span>
                       </div>
                       {appointment.notes && (
-                        <div style={{ color: '#666', fontSize: '12px' }}>
-                          备注: {appointment.notes}
+                        <div className="text-xs text-gray-500 mt-1 bg-white p-1.5 rounded border border-dashed border-gray-100">
+                          患者诉求: {appointment.notes}
                         </div>
                       )}
-                    </Space>
+                    </div>
                   </Timeline.Item>
                 ))}
               </Timeline>
             ) : (
-              <Empty description="今日暂无预约" />
+              <div className="h-full flex items-center justify-center">
+                <Empty description="今日暂无挂号预约" />
+              </div>
             )}
           </Card>
         </Col>
@@ -255,64 +292,70 @@ export default function DoctorDashboard() {
         {/* 预约日历 */}
         <Col xs={24} lg={12}>
           <Card
+            className="shadow-sm rounded-xl border border-gray-100 h-[480px]"
             title={
-              <Space>
-                <CalendarOutlined />
-                <span>预约日历</span>
-              </Space>
+              <span className="flex items-center gap-2 text-gray-800 font-bold">
+                <CalendarOutlined className="text-teal-600" />
+                <span>排班与预约看板</span>
+              </span>
             }
-            style={{ height: '100%' }}
           >
-            <Calendar
-              fullscreen={false}
-              dateCellRender={(date) => {
-                const events = getCalendarEvents().filter(
-                  event => event.date === date.format('YYYY-MM-DD')
-                )
-                return (
-                  <div>
-                    {events.map((event, index) => (
-                      <div key={index}>{event.content}</div>
-                    ))}
-                  </div>
-                )
-              }}
-            />
+            <div className="doctor-calendar-wrapper">
+              <Calendar
+                fullscreen={false}
+                dateCellRender={(date) => {
+                  const events = getCalendarEvents().filter(
+                    event => event.date === date.format('YYYY-MM-DD')
+                  )
+                  return (
+                    <div className="mt-1">
+                      {events.slice(0, 2).map((event, index) => (
+                        <div key={index}>{event.content}</div>
+                      ))}
+                      {events.length > 2 && (
+                        <div className="text-[9px] text-teal-600 font-bold font-mono pl-1">+{events.length - 2} 更多</div>
+                      )}
+                    </div>
+                  )
+                }}
+              />
+            </div>
           </Card>
         </Col>
       </Row>
 
       {/* 近期预约和处方 */}
-      <Row gutter={[24, 24]} style={{ marginTop: '24px' }}>
+      <Row gutter={[24, 24]}>
         <Col xs={24} lg={12}>
           <Card
+            className="shadow-sm rounded-xl border border-gray-100 max-h-[460px] overflow-y-auto"
             title={
-              <Space>
-                <UserOutlined />
-                <span>近期预约</span>
-              </Space>
+              <span className="flex items-center gap-2 text-gray-800 font-bold">
+                <UserOutlined className="text-indigo-600" />
+                <span>近期门诊记录</span>
+              </span>
             }
           >
             <List
               dataSource={upcomingAppointments}
               renderItem={appointment => (
-                <List.Item>
+                <List.Item className="hover:bg-gray-50/50 px-3 rounded-lg transition-colors border-b border-gray-100 py-3">
                   <List.Item.Meta
-                    avatar={<Avatar icon={<UserOutlined />} />}
+                    avatar={<Avatar className="bg-indigo-100 text-indigo-800 font-semibold" icon={<UserOutlined />} />}
                     title={
-                      <Space>
-                        <span>{appointment.patient_name}</span>
+                      <div className="flex justify-between items-center">
+                        <span className="font-semibold text-gray-800">{appointment.patient_name}</span>
                         {getAppointmentStatus(appointment.status)}
-                      </Space>
+                      </div>
                     }
                     description={
-                      <Space direction="vertical">
-                        <span>{appointment.appointment_date} {appointment.appointment_time}</span>
-                        <span style={{ color: '#666' }}>电话: {appointment.patient_phone}</span>
+                      <div className="space-y-1 mt-1 text-xs text-gray-500">
+                        <div>时间: <span className="font-medium text-gray-700">{appointment.appointment_date} {appointment.appointment_time}</span></div>
+                        <div>电话: <span className="font-mono text-gray-600">{appointment.patient_phone}</span></div>
                         {appointment.notes && (
-                          <span style={{ color: '#666' }}>备注: {appointment.notes}</span>
+                          <div className="bg-gray-100/50 p-1 rounded text-gray-500">备注: {appointment.notes}</div>
                         )}
-                      </Space>
+                      </div>
                     }
                   />
                 </List.Item>
@@ -323,35 +366,36 @@ export default function DoctorDashboard() {
 
         <Col xs={24} lg={12}>
           <Card
+            className="shadow-sm rounded-xl border border-gray-100 max-h-[460px] overflow-y-auto"
             title={
-              <Space>
-                <FileTextOutlined />
-                <span>近期处方</span>
-              </Space>
+              <span className="flex items-center gap-2 text-gray-800 font-bold">
+                <FileTextOutlined className="text-amber-600" />
+                <span>开具处方存根</span>
+              </span>
             }
           >
             <List
               dataSource={recentPrescriptions}
               renderItem={prescription => (
-                <List.Item>
+                <List.Item className="hover:bg-gray-50/50 px-3 rounded-lg transition-colors border-b border-gray-100 py-3">
                   <List.Item.Meta
-                    avatar={<Avatar icon={<MedicineBoxOutlined />} />}
+                    avatar={<Avatar className="bg-amber-100 text-amber-800" icon={<MedicineBoxOutlined />} />}
                     title={
-                      <Space>
-                        <span>处方 #{prescription.id}</span>
+                      <div className="flex justify-between items-center">
+                        <span className="font-mono font-semibold text-teal-800">处方 #{prescription.id}</span>
                         {getPrescriptionStatus(prescription.status)}
-                      </Space>
+                      </div>
                     }
                     description={
-                      <Space direction="vertical">
-                        <span>患者: {prescription.patient_name}</span>
-                        <span style={{ color: '#666' }}>
+                      <div className="space-y-1 mt-1 text-xs text-gray-500">
+                        <div className="flex justify-between text-gray-700 font-semibold">
+                          <span>患者: {prescription.patient_name}</span>
+                          <span className="text-rose-600 font-mono">¥{prescription.total_price?.toFixed(2)}</span>
+                        </div>
+                        <div className="text-[11px] text-gray-400">
                           开具时间: {dayjs(prescription.created_at).format('YYYY-MM-DD HH:mm')}
-                        </span>
-                        <span style={{ color: '#1890ff', fontWeight: 'bold' }}>
-                          金额: ¥{prescription.total_price}
-                        </span>
-                      </Space>
+                        </div>
+                      </div>
                     }
                   />
                 </List.Item>

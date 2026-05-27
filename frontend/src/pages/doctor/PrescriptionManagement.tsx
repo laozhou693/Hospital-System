@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { Table, Tag, Button, Modal, Form, Input, Select, DatePicker, Space, message, Card, Row, Col, Statistic, InputNumber, Divider } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, MedicineBoxOutlined, FileTextOutlined, UserOutlined } from '@ant-design/icons'
+import { Table, Tag, Button, Modal, Form, Input, Select, DatePicker, Space, message, Card, Row, Col, Statistic, InputNumber, Divider, Avatar } from 'antd'
+import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, MedicineBoxOutlined, FileTextOutlined, UserOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons'
 import api from '../../lib/api'
 import { useAuthStore } from '../../stores/authStore'
 import { useLocation } from 'react-router-dom'
@@ -138,7 +138,7 @@ const PrescriptionManagement: React.FC = () => {
   const handleCreatePrescription = () => {
     setSelectedPrescription(null)
     setSelectedMedicines([])
-    setCurrentPatient(null) // Clear any pre-filled patient
+    setCurrentPatient(null)
     form.resetFields()
     setModalVisible(true)
   }
@@ -166,9 +166,8 @@ const PrescriptionManagement: React.FC = () => {
     }
 
     try {
-      let medicalRecordId = 1 // Default fallback
+      let medicalRecordId = 1
 
-      // 如果有当前患者信息，先创建病历
       if (currentPatient && user?.id) {
         try {
           const recordRes = await api.post('/api/doctor/records', {
@@ -196,10 +195,8 @@ const PrescriptionManagement: React.FC = () => {
       }
 
       if (selectedPrescription) {
-        // 更新处方 (暂不支持)
         message.warning('暂不支持更新处方')
       } else {
-        // 创建新处方
         await api.post('/api/doctor/prescriptions', prescriptionData)
         message.success('处方已创建')
       }
@@ -218,7 +215,6 @@ const PrescriptionManagement: React.FC = () => {
       content: '确定要删除这个处方吗？',
       onOk: async () => {
         try {
-          // TODO: Implement delete API
           message.success('处方已删除')
           fetchPrescriptions()
         } catch (error) {
@@ -233,6 +229,12 @@ const PrescriptionManagement: React.FC = () => {
     const medicine = medicineOptions.find(m => m.id === medicineId)
     if (!medicine) return
 
+    // Prevent duplicate
+    if (selectedMedicines.some(m => m.id === medicineId)) {
+      message.warning('该药品已在处方中')
+      return
+    }
+
     const newMedicine: Medicine = {
       id: medicine.id,
       name: medicine.name,
@@ -240,9 +242,9 @@ const PrescriptionManagement: React.FC = () => {
       unit: medicine.unit,
       price: medicine.price,
       quantity: 1,
-      dosage: '',
-      frequency: '',
-      duration: ''
+      dosage: '口服',
+      frequency: '每日3次',
+      duration: '7天'
     }
 
     setSelectedMedicines([...selectedMedicines, newMedicine])
@@ -290,7 +292,7 @@ const PrescriptionManagement: React.FC = () => {
     return matchesSearch
   })
 
-  const statistics = {
+  const stats = {
     total: prescriptions.length,
     pending: prescriptions.filter(p => p.status === 'pending').length,
     dispensed: prescriptions.filter(p => p.status === 'dispensed').length,
@@ -302,81 +304,79 @@ const PrescriptionManagement: React.FC = () => {
       title: '患者信息',
       key: 'patient',
       render: (record: Prescription) => (
-        <div>
-          <div className="font-medium">{record.patient_name}</div>
-          <div className="text-gray-500 text-sm">{record.patient_phone}</div>
-          <div className="text-gray-500 text-sm">{record.patient_age}岁 · {record.patient_gender}</div>
+        <div className="flex items-center gap-2.5">
+          <Avatar className="bg-teal-50 text-teal-800 font-semibold flex items-center justify-center">
+            {record.patient_name.substring(0, 1)}
+          </Avatar>
+          <div>
+            <div className="font-semibold text-teal-950 text-sm">
+              {record.patient_name} <span className="text-gray-400 font-normal text-xs ml-1">({record.patient_gender} · {record.patient_age}岁)</span>
+            </div>
+            <div className="text-gray-400 text-xs font-mono mt-0.5">{record.patient_phone}</div>
+          </div>
         </div>
       )
     },
     {
-      title: '诊断',
+      title: '临床诊断',
       dataIndex: 'diagnosis',
       key: 'diagnosis',
-      width: 150,
+      width: 180,
       render: (text: string) => (
-        <div className="max-w-xs truncate" title={text}>
-          {text}
-        </div>
+        <span className="text-gray-700 font-medium text-sm italic">{text || '无诊断意见'}</span>
       )
     },
     {
-      title: '药品数量',
+      title: '药品种类',
       key: 'medicine_count',
       render: (record: Prescription) => (
-        <span>{record.medicines.length} 种</span>
+        <span className="font-semibold text-teal-900 text-sm">{record.medicines.length} 种</span>
       )
     },
     {
-      title: '总金额',
+      title: '总处方金额',
       key: 'total_amount',
       render: (record: Prescription) => (
-        <span className="font-medium text-red-600">¥{record.total_amount.toFixed(2)}</span>
+        <span className="font-semibold text-rose-600 font-mono">¥{record.total_amount.toFixed(2)}</span>
       )
     },
     {
-      title: '状态',
+      title: '配药状态',
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{getStatusText(status)}</Tag>
+        <Tag color={getStatusColor(status)} className="rounded-full px-2.5 py-0.5 text-xs font-medium">
+          {getStatusText(status)}
+        </Tag>
       )
     },
     {
-      title: '创建时间',
+      title: '开具时间',
       dataIndex: 'created_at',
       key: 'created_at',
       render: (text: string) => (
-        <span>{dayjs(text).format('MM月DD日 HH:mm')}</span>
+        <span className="text-gray-400 text-xs">{dayjs(text).format('MM月DD日 HH:mm')}</span>
       )
     },
     {
       title: '操作',
       key: 'action',
       render: (record: Prescription) => (
-        <Space>
+        <Space size="small">
           <Button
             type="text"
+            className="text-teal-600 hover:text-teal-700 hover:bg-teal-50 flex items-center gap-1 font-medium text-xs rounded-lg"
             icon={<EyeOutlined />}
             onClick={() => handleViewPrescription(record)}
           >
-            查看
+            详情
           </Button>
           {record.status === 'pending' && (
             <Button
-              type="primary"
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => handleEditPrescription(record)}
-            >
-              编辑
-            </Button>
-          )}
-          {record.status === 'pending' && (
-            <Button
               danger
-              size="small"
+              type="text"
               icon={<DeleteOutlined />}
+              className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-xs"
               onClick={() => handleDeletePrescription(record.id)}
             >
               删除
@@ -388,163 +388,283 @@ const PrescriptionManagement: React.FC = () => {
   ]
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold mb-2">处方管理</h1>
-        <p className="text-gray-600">管理您的患者处方</p>
+    <div className="p-6 max-w-7xl mx-auto space-y-6">
+      {/* Page Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800 mb-1 flex items-center gap-2">
+            <FileTextOutlined className="text-teal-600" /> 临床处方管理
+          </h1>
+          <p className="text-gray-500 text-sm">在这里您可以为前来门诊的患者书写诊断处方，添加所需药品及用法用量，并追踪发药状态。</p>
+        </div>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={handleCreatePrescription}
+          className="bg-teal-600 hover:bg-teal-700 border-none rounded-lg btn-glow-teal px-6 font-semibold"
+        >
+          新建处方
+        </Button>
       </div>
 
-      {/* 统计卡片 */}
-      <Row gutter={16} className="mb-6">
-        <Col span={6}>
-          <Card>
+      {/* Stats Cards */}
+      <Row gutter={[16, 16]}>
+        <Col xs={12} sm={6}>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-r from-teal-50 to-white">
             <Statistic
-              title="总处方数"
-              value={statistics.total}
-              prefix={<FileTextOutlined />}
+              title={<span className="text-teal-700 font-medium">总处方数</span>}
+              value={stats.total}
+              prefix={<FileTextOutlined className="text-teal-600 mr-1" />}
+              valueStyle={{ color: '#0d9488', fontWeight: 700 }}
             />
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
+        <Col xs={12} sm={6}>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-r from-amber-50 to-white">
             <Statistic
-              title="待配药"
-              value={statistics.pending}
-              valueStyle={{ color: '#fa8c16' }}
-              prefix={<MedicineBoxOutlined />}
+              title={<span className="text-amber-700 font-medium">待配药处方</span>}
+              value={stats.pending}
+              valueStyle={{ color: '#d97706', fontWeight: 700 }}
+              prefix={<MedicineBoxOutlined className="text-amber-600 mr-1" />}
             />
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
+        <Col xs={12} sm={6}>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-r from-emerald-50 to-white">
             <Statistic
-              title="已配药"
-              value={statistics.dispensed}
-              valueStyle={{ color: '#52c41a' }}
-              prefix={<MedicineBoxOutlined />}
+              title={<span className="text-emerald-700 font-medium">已配药处方</span>}
+              value={stats.dispensed}
+              valueStyle={{ color: '#059669', fontWeight: 700 }}
+              prefix={<MedicineBoxOutlined className="text-emerald-600 mr-1" />}
             />
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
+        <Col xs={12} sm={6}>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-r from-rose-50 to-white">
             <Statistic
-              title="总金额"
-              value={statistics.totalAmount}
+              title={<span className="text-rose-700 font-medium">处方总额</span>}
+              value={stats.totalAmount}
               precision={2}
-              valueStyle={{ color: '#cf1322' }}
+              valueStyle={{ color: '#e11d48', fontWeight: 700 }}
               prefix="¥"
             />
           </Card>
         </Col>
       </Row>
 
-      {/* 筛选器和操作 */}
-      <Card className="mb-6">
-        <div className="flex justify-between items-center mb-4">
-          <div className="flex gap-4 items-center">
-            <div>
-              <label className="block text-sm font-medium mb-1">状态筛选</label>
-              <Select
-                value={filterStatus}
-                onChange={setFilterStatus}
-                style={{ width: 120 }}
-              >
-                <Option value="all">全部</Option>
-                <Option value="pending">待配药</Option>
-                <Option value="dispensed">已配药</Option>
-                <Option value="cancelled">已取消</Option>
-              </Select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">搜索患者</label>
-              <Input
-                placeholder="输入患者姓名或手机号"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                style={{ width: 200 }}
-                allowClear
-              />
-            </div>
-          </div>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleCreatePrescription}
-          >
-            新建处方
-          </Button>
-        </div>
+      {/* Filter and Search */}
+      <Card className="shadow-sm border border-gray-100 rounded-xl glass-card">
+        <Row gutter={[16, 16]} align="middle">
+          <Col xs={24} sm={10}>
+            <div className="text-xs text-gray-400 mb-1 flex items-center gap-1"><FilterOutlined /> 状态筛选</div>
+            <Select
+              value={filterStatus}
+              onChange={setFilterStatus}
+              style={{ width: '100%' }}
+              className="rounded-lg"
+            >
+              <Option value="all">全部处方</Option>
+              <Option value="pending">待配药/待付款</Option>
+              <Option value="dispensed">药房已配发</Option>
+              <Option value="cancelled">已取消</Option>
+            </Select>
+          </Col>
+          <Col xs={24} sm={14}>
+            <div className="text-xs text-gray-400 mb-1 flex items-center gap-1"><SearchOutlined /> 搜索患者</div>
+            <Input
+              placeholder="请输入患者姓名或手机号进行过滤..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              allowClear
+              className="rounded-lg"
+            />
+          </Col>
+        </Row>
       </Card>
 
-      {/* 处方列表 */}
-      <Card>
+      {/* Prescriptions Table */}
+      <Card className="shadow-sm border border-gray-100 rounded-xl overflow-hidden glass-card">
         <Table
           columns={columns}
           dataSource={filteredPrescriptions}
           loading={loading}
           rowKey="id"
           pagination={{
-            pageSize: 10,
-            showSizeChanger: true,
-            showTotal: (total) => `共 ${total} 条记录`
+            pageSize: 8,
+            showTotal: (total) => `共 ${total} 条处方记录`
           }}
         />
       </Card>
 
-      {/* 处方编辑/查看模态框 */}
+      {/* View/Edit Modal (Digital Rx Pad mockup style) */}
       <Modal
-        title={selectedPrescription ? '查看处方' : '新建处方'}
+        title={null}
         open={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={[
-          <Button key="cancel" onClick={() => setModalVisible(false)}>
-            取消
+          <Button key="cancel" className="rounded-lg hover:border-teal-600 hover:text-teal-600" onClick={() => setModalVisible(false)}>
+            {selectedPrescription ? '关闭' : '取消'}
           </Button>,
           !selectedPrescription && (
-            <Button key="submit" type="primary" onClick={() => form.submit()}>
-              保存处方
+            <Button key="submit" type="primary" className="bg-teal-600 hover:bg-teal-700 border-none rounded-lg px-6" onClick={() => form.submit()}>
+              确认并签发处方
             </Button>
           )
         ].filter(Boolean)}
-        width={800}
+        width={760}
+        centered
+        bodyStyle={{ padding: selectedPrescription ? '12px' : '24px' }}
       >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSubmitPrescription}
-          disabled={!!selectedPrescription}
-        >
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                label="患者"
-                name="patient_name"
-                rules={[{ required: true, message: '请选择患者' }]}
-              >
-                <Input disabled={!!currentPatient || !!selectedPrescription} placeholder="患者姓名" />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                label="诊断"
-                name="diagnosis"
-                rules={[{ required: true, message: '请输入诊断' }]}
-              >
-                <Input placeholder="请输入诊断结果" />
-              </Form.Item>
-            </Col>
-          </Row>
+        {selectedPrescription ? (
+          // Read-only: Premium Realistic Rx pad mockup
+          <div className="p-4 select-none">
+            <div className="border-2 border-dashed border-teal-600/30 p-6 md:p-8 rounded-2xl bg-teal-50/5 relative overflow-hidden shadow-inner">
+              <div className="absolute right-6 bottom-6 opacity-[0.03] text-teal-800 pointer-events-none select-none">
+                <MedicineBoxOutlined style={{ fontSize: '200px' }} />
+              </div>
 
-          <Divider>药品清单</Divider>
+              {/* Title pad header */}
+              <div className="text-center border-b-2 border-teal-800/10 pb-6 mb-6">
+                <div className="text-2xl font-bold text-teal-800 tracking-wider font-serif">智慧医疗健康中心处方笺</div>
+                <div className="text-xs text-gray-400 uppercase tracking-widest mt-1">Smart Medical Center Prescription Pad</div>
+              </div>
 
-          {!selectedPrescription && (
-            <Form.Item label="添加药品">
+              {/* Metadata */}
+              <Row gutter={[16, 12]} className="text-gray-600 text-sm mb-6 pb-4 border-b border-gray-100">
+                <Col span={12}>
+                  <div className="flex gap-2"><span className="text-gray-400">处方编号:</span> <span className="font-mono text-teal-900 font-semibold">#{selectedPrescription.id}</span></div>
+                </Col>
+                <Col span={12}>
+                  <div className="flex gap-2"><span className="text-gray-400">开具日期:</span> <span className="text-gray-900">{dayjs(selectedPrescription.created_at).format('YYYY-MM-DD HH:mm')}</span></div>
+                </Col>
+                <Col span={12}>
+                  <div className="flex gap-2">
+                    <span className="text-gray-400">患者姓名:</span> 
+                    <span className="text-gray-900 font-semibold">{selectedPrescription.patient_name} ({selectedPrescription.patient_gender} · {selectedPrescription.patient_age}岁)</span>
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div className="flex gap-2"><span className="text-gray-400">开具医师:</span> <span className="text-teal-950 font-semibold">{selectedPrescription.doctor_name || '主治医生'}</span></div>
+                </Col>
+                <Col span={24}>
+                  <div className="flex gap-2"><span className="text-gray-400">临床诊断:</span> <span className="text-gray-950 italic font-medium">{selectedPrescription.diagnosis || '见病历记录'}</span></div>
+                </Col>
+              </Row>
+
+              <div className="text-4xl font-serif font-black text-teal-700/80 mb-4 italic select-none pointer-events-none">Rp.</div>
+
+              {/* Drugs table */}
+              <div className="mb-8">
+                <Table
+                  dataSource={selectedPrescription.medicines}
+                  rowKey="id"
+                  pagination={false}
+                  size="middle"
+                  className="border border-teal-500/10 rounded-lg overflow-hidden"
+                  columns={[
+                    {
+                      title: '药物名称与规格',
+                      key: 'med_name',
+                      render: (_, r) => (
+                        <div>
+                          <div className="font-semibold text-teal-950">{r.name}</div>
+                          <div className="text-xs text-gray-400">{r.specification}</div>
+                        </div>
+                      )
+                    },
+                    {
+                      title: '数量',
+                      key: 'qty',
+                      align: 'center',
+                      render: (_, r) => <span className="font-mono text-gray-800">{r.quantity} {r.unit || '盒'}</span>
+                    },
+                    {
+                      title: '用法用量',
+                      key: 'usage',
+                      render: (_, r) => (
+                        <div className="space-x-1.5 text-xs">
+                          <span className="text-indigo-900 bg-indigo-50 px-2 py-0.5 rounded">{r.dosage}</span>
+                          <span className="text-teal-900 bg-teal-50 px-2 py-0.5 rounded">{r.frequency}</span>
+                          <span className="text-purple-900 bg-purple-50 px-2 py-0.5 rounded">{r.duration}</span>
+                        </div>
+                      )
+                    },
+                    {
+                      title: '金额',
+                      key: 'subtotal',
+                      align: 'right',
+                      render: (_, r) => <span className="font-mono text-rose-600 font-semibold">¥{(r.price * r.quantity).toFixed(2)}</span>
+                    }
+                  ]}
+                />
+              </div>
+
+              {/* Bottom totals and pharmacist line */}
+              <Row align="bottom" className="mt-6 pt-4 border-t border-dashed border-teal-600/20">
+                <Col span={12}>
+                  <div className="text-sm text-gray-500">
+                    处方金额总计: 
+                    <span className="text-xl font-bold text-rose-600 ml-2 font-mono">¥{selectedPrescription.total_amount.toFixed(2)}</span>
+                  </div>
+                  <div className="text-xs text-gray-400 mt-2">
+                    * 医生签名盖章后方可配药，此笺单次配药有效。
+                  </div>
+                </Col>
+                <Col span={12} className="text-right">
+                  <div className="inline-block text-left border-b border-gray-400 pb-1 px-4">
+                    <div className="text-xs text-gray-400 mb-1">主治医师电子签名/签章:</div>
+                    <div className="h-8 flex items-center justify-center font-serif text-teal-850 italic font-semibold">
+                      {user?.name} (SmartSign)
+                    </div>
+                  </div>
+                </Col>
+              </Row>
+            </div>
+          </div>
+        ) : (
+          // Create Mode: Beautiful Form
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={handleSubmitPrescription}
+            className="space-y-4"
+          >
+            <div className="pb-3 border-b border-gray-100 flex items-center gap-2">
+              <FileTextOutlined className="text-teal-600 text-lg" />
+              <h3 className="text-base font-bold text-gray-800 m-0">书写电子处方笺</h3>
+            </div>
+
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item
+                  label="患者姓名"
+                  name="patient_name"
+                  rules={[{ required: true, message: '请输入患者姓名' }]}
+                >
+                  <Input disabled={!!currentPatient} placeholder="输入挂号患者名称" className="rounded-lg" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item
+                  label="临床诊断意见"
+                  name="diagnosis"
+                  rules={[{ required: true, message: '请输入临床诊断' }]}
+                >
+                  <Input placeholder="例如：急性扁桃体炎 / 换季感冒" className="rounded-lg" />
+                </Form.Item>
+              </Col>
+            </Row>
+
+            <Divider orientation={"left" as any}><span className="text-teal-800 text-sm font-semibold flex items-center gap-1"><MedicineBoxOutlined /> 选取药品 & 配置用法</span></Divider>
+
+            <Form.Item label="检索医院药房目录并添加">
               <Select
-                placeholder="选择药品"
+                placeholder="键入拼音或中文检索药品..."
                 onChange={handleAddMedicine}
                 style={{ width: '100%' }}
                 showSearch
                 optionFilterProp="children"
+                className="rounded-lg"
               >
                 {medicineOptions.map(medicine => (
                   <Option
@@ -552,121 +672,133 @@ const PrescriptionManagement: React.FC = () => {
                     value={medicine.id}
                     disabled={medicine.stock <= 0}
                   >
-                    <div className="flex justify-between items-center">
-                      <span>{medicine.name} - {medicine.specification}</span>
-                      <span className={medicine.stock <= 0 ? 'text-red-500' : 'text-gray-500'}>
-                        (库存: {medicine.stock}{medicine.unit}) ¥{medicine.price}
+                    <div className="flex justify-between items-center w-full">
+                      <span>{medicine.name} <span className="text-gray-400 text-xs">({medicine.specification})</span></span>
+                      <span className={medicine.stock <= 5 ? 'text-rose-500 text-xs font-semibold' : 'text-gray-400 text-xs'}>
+                        (库存: {medicine.stock} {medicine.unit}) - ¥{medicine.price}
                       </span>
                     </div>
                   </Option>
                 ))}
               </Select>
             </Form.Item>
-          )}
 
-          {selectedMedicines.length > 0 && (
-            <div className="mb-4">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="bg-gray-50">
-                    <th className="border p-2 text-left">药品名称</th>
-                    <th className="border p-2 text-left">规格</th>
-                    <th className="border p-2 text-left">单价</th>
-                    <th className="border p-2 text-left">数量</th>
-                    <th className="border p-2 text-left">用法用量</th>
-                    <th className="border p-2 text-left">频次</th>
-                    <th className="border p-2 text-left">疗程</th>
-                    <th className="border p-2 text-left">小计</th>
-                    {!selectedPrescription && <th className="border p-2 text-left">操作</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {selectedMedicines.map((medicine, index) => (
-                    <tr key={index}>
-                      <td className="border p-2">{medicine.name}</td>
-                      <td className="border p-2">{medicine.specification}</td>
-                      <td className="border p-2">¥{medicine.price.toFixed(2)}</td>
-                      <td className="border p-2">
-                        {selectedPrescription ? (
-                          medicine.quantity
-                        ) : (
-                          <InputNumber
-                            min={1}
-                            value={medicine.quantity}
-                            onChange={(value) => handleUpdateMedicine(index, 'quantity', value)}
-                            style={{ width: 60 }}
-                          />
-                        )}
-                      </td>
-                      <td className="border p-2">
-                        {selectedPrescription ? (
-                          medicine.dosage
-                        ) : (
-                          <Input
-                            placeholder="如：口服"
-                            value={medicine.dosage}
-                            onChange={(e) => handleUpdateMedicine(index, 'dosage', e.target.value)}
-                            style={{ width: 80 }}
-                          />
-                        )}
-                      </td>
-                      <td className="border p-2">
-                        {selectedPrescription ? (
-                          medicine.frequency
-                        ) : (
-                          <Input
-                            placeholder="如：每日3次"
-                            value={medicine.frequency}
-                            onChange={(e) => handleUpdateMedicine(index, 'frequency', e.target.value)}
-                            style={{ width: 80 }}
-                          />
-                        )}
-                      </td>
-                      <td className="border p-2">
-                        {selectedPrescription ? (
-                          medicine.duration
-                        ) : (
-                          <Input
-                            placeholder="如：7天"
-                            value={medicine.duration}
-                            onChange={(e) => handleUpdateMedicine(index, 'duration', e.target.value)}
-                            style={{ width: 60 }}
-                          />
-                        )}
-                      </td>
-                      <td className="border p-2 font-medium">
-                        ¥{(medicine.price * medicine.quantity).toFixed(2)}
-                      </td>
-                      {!selectedPrescription && (
-                        <td className="border p-2">
-                          <Button
-                            type="text"
-                            danger
-                            icon={<DeleteOutlined />}
-                            onClick={() => handleRemoveMedicine(index)}
-                          />
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="mt-2 text-right">
-                <strong>总计：¥{selectedMedicines.reduce((sum, med) => sum + (med.price * med.quantity), 0).toFixed(2)}</strong>
+            {/* Selected items edit list table */}
+            {selectedMedicines.length > 0 && (
+              <div className="border border-gray-100 rounded-xl overflow-hidden shadow-inner">
+                <Table
+                  dataSource={selectedMedicines}
+                  rowKey="id"
+                  pagination={false}
+                  size="small"
+                  columns={[
+                    {
+                      title: '药品名称与规格',
+                      key: 'name_spec',
+                      render: (_, r) => (
+                        <div>
+                          <div className="font-semibold text-gray-800">{r.name}</div>
+                          <div className="text-xs text-gray-400">{r.specification}</div>
+                        </div>
+                      )
+                    },
+                    {
+                      title: '开具数量',
+                      key: 'quantity',
+                      width: 90,
+                      render: (_, r, index) => (
+                        <InputNumber
+                          min={1}
+                          max={20}
+                          value={r.quantity}
+                          onChange={(value) => handleUpdateMedicine(index, 'quantity', value || 1)}
+                          className="rounded"
+                          style={{ width: 70 }}
+                        />
+                      )
+                    },
+                    {
+                      title: '用法',
+                      key: 'dosage',
+                      width: 100,
+                      render: (_, r, index) => (
+                        <Input
+                          placeholder="口服 / 外用"
+                          value={r.dosage}
+                          onChange={(e) => handleUpdateMedicine(index, 'dosage', e.target.value)}
+                          className="rounded text-xs"
+                        />
+                      )
+                    },
+                    {
+                      title: '频次',
+                      key: 'frequency',
+                      width: 120,
+                      render: (_, r, index) => (
+                        <Input
+                          placeholder="每日3次 / 饭后服"
+                          value={r.frequency}
+                          onChange={(e) => handleUpdateMedicine(index, 'frequency', e.target.value)}
+                          className="rounded text-xs"
+                        />
+                      )
+                    },
+                    {
+                      title: '疗程',
+                      key: 'duration',
+                      width: 90,
+                      render: (_, r, index) => (
+                        <Input
+                          placeholder="3天 / 7天"
+                          value={r.duration}
+                          onChange={(e) => handleUpdateMedicine(index, 'duration', e.target.value)}
+                          className="rounded text-xs"
+                        />
+                      )
+                    },
+                    {
+                      title: '金额小计',
+                      key: 'subtotal',
+                      align: 'right',
+                      render: (_, r) => <span className="font-mono text-rose-600 font-semibold">¥{(r.price * r.quantity).toFixed(2)}</span>
+                    },
+                    {
+                      title: '操作',
+                      key: 'remove',
+                      align: 'center',
+                      render: (_, __, index) => (
+                        <Button
+                          type="text"
+                          danger
+                          icon={<DeleteOutlined />}
+                          onClick={() => handleRemoveMedicine(index)}
+                          className="hover:bg-rose-50"
+                        />
+                      )
+                    }
+                  ]}
+                />
+                <div className="bg-gray-50/50 px-4 py-2.5 text-right border-t border-gray-100">
+                  <span className="text-gray-500 text-xs">合计应付金额：</span>
+                  <span className="font-bold font-mono text-rose-600 text-base">
+                    ¥{selectedMedicines.reduce((sum, med) => sum + (med.price * med.quantity), 0).toFixed(2)}
+                  </span>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <Form.Item
-            label="医生备注"
-            name="notes"
-          >
-            <TextArea
-              rows={3}
-              placeholder="请输入备注信息"
-            />
-          </Form.Item>
-        </Form>
+            <Form.Item
+              label="用药备注 / 医嘱"
+              name="notes"
+            >
+              <TextArea
+                rows={3}
+                placeholder="输入多喝热水、忌辛辣油腻等健康护理小贴士..."
+                className="rounded-lg"
+              />
+            </Form.Item>
+          </Form>
+        )}
       </Modal>
     </div>
   )

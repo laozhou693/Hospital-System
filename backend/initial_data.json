@@ -997,23 +997,23 @@
             "description": "药房工作人员E"
         },
         {
-            "phone": "13700000001",
+            "phone": "13600136001",
             "password": "123456",
             "role": "user",
             "profile": {
-                "name": "王强",
+                "name": "test1",
                 "id_card": "110101199001011234",
-                "email": "wangqiang@example.com"
+                "email": "test1@example.com"
             }
         },
         {
-            "phone": "13700000002",
+            "phone": "13600136002",
             "password": "123456",
             "role": "user",
             "profile": {
-                "name": "赵敏",
+                "name": "test2",
                 "id_card": "110101199505055678",
-                "email": "zhaomin@example.com"
+                "email": "test2@example.com"
             }
         }
     ],

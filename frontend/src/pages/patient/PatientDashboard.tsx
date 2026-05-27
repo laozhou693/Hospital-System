@@ -1,18 +1,17 @@
 import React from 'react'
-import { Card, Row, Col, Statistic, Button, Calendar, List, Tag, Space } from 'antd'
+import { Card, Row, Col, Statistic, Button, Calendar, List, Tag, Space, Avatar } from 'antd'
 import {
   CalendarOutlined,
   RobotOutlined,
   MedicineBoxOutlined,
   UserOutlined,
   ClockCircleOutlined,
-  CheckCircleOutlined
+  CheckCircleOutlined,
+  RightOutlined
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../stores/authStore'
 import api from '../../lib/api'
-
-const { Meta } = Card
 
 export default function PatientDashboard() {
   const navigate = useNavigate()
@@ -63,32 +62,36 @@ export default function PatientDashboard() {
 
   const quickActions = [
     {
-      title: '预约医生',
-      description: '在线预约各科室医生',
-      icon: <CalendarOutlined style={{ fontSize: '32px', color: '#1890ff' }} />,
+      title: '预约挂号',
+      description: '预约专家，轻松就诊',
+      icon: <CalendarOutlined style={{ fontSize: '24px', color: '#0d9488' }} />,
       action: () => navigate('/patient/appointment'),
-      color: '#1890ff'
+      color: '#0d9488',
+      bgColor: '#f0fdfa'
     },
     {
-      title: 'AI问诊',
-      description: '智能症状分析与建议',
-      icon: <RobotOutlined style={{ fontSize: '32px', color: '#52c41a' }} />,
+      title: 'AI 问诊助手',
+      description: '全天候智能健康咨询',
+      icon: <RobotOutlined style={{ fontSize: '24px', color: '#4f46e5' }} />,
       action: () => navigate('/patient/ai-consult'),
-      color: '#52c41a'
+      color: '#4f46e5',
+      bgColor: '#eef2ff'
     },
     {
-      title: '我的药单',
-      description: '查看历史处方与购药',
-      icon: <MedicineBoxOutlined style={{ fontSize: '32px', color: '#faad14' }} />,
+      title: '我的药单处方',
+      description: '查询处方与订单状态',
+      icon: <MedicineBoxOutlined style={{ fontSize: '24px', color: '#f59e0b' }} />,
       action: () => navigate('/patient/prescriptions'),
-      color: '#faad14'
+      color: '#f59e0b',
+      bgColor: '#fffbeb'
     },
     {
-      title: '个人资料',
-      description: '管理个人信息',
-      icon: <UserOutlined style={{ fontSize: '32px', color: '#722ed1' }} />,
+      title: '个人健康中心',
+      description: '完善及修改个人资料',
+      icon: <UserOutlined style={{ fontSize: '24px', color: '#7c3aed' }} />,
       action: () => navigate('/patient/profile'),
-      color: '#722ed1'
+      color: '#7c3aed',
+      bgColor: '#f5f3ff'
     }
   ]
 
@@ -113,108 +116,175 @@ export default function PatientDashboard() {
   }
 
   return (
-    <div style={{ padding: '24px' }}>
-      {/* 欢迎区域 */}
-      <Card style={{ marginBottom: '24px', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}>
-        <div style={{ color: 'white', textAlign: 'center', padding: '20px' }}>
-          <h1 style={{ fontSize: '32px', marginBottom: '8px' }}>
-            欢迎回来，{user?.name}！
+    <div style={{ padding: '4px' }}>
+      
+      {/* Welcome Banner */}
+      <div style={{ 
+        marginBottom: '32px', 
+        background: 'linear-gradient(135deg, #0d9488 0%, #0f766e 100%)',
+        borderRadius: '16px',
+        padding: '32px',
+        color: 'white',
+        boxShadow: '0 10px 25px -5px rgba(13, 148, 136, 0.15)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '20px'
+      }}>
+        <div>
+          <h1 style={{ fontSize: '28px', color: 'white', fontWeight: 800, margin: '0 0 8px 0' }}>
+            您好，{user?.name}
           </h1>
-          <p style={{ fontSize: '16px', opacity: 0.9 }}>
-            今天是 {new Date().toLocaleDateString('zh-CN', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-              weekday: 'long'
-            })}
+          <p style={{ fontSize: '14px', color: 'rgba(255, 255, 255, 0.85)', margin: 0 }}>
+            欢迎登录个人健康空间。我们随时守护您的身体健康。
           </p>
         </div>
-      </Card>
+        <div style={{ 
+          backgroundColor: 'rgba(255, 255, 255, 0.15)', 
+          backdropFilter: 'blur(4px)',
+          padding: '8px 20px', 
+          borderRadius: '9999px',
+          fontSize: '14px',
+          fontWeight: 600
+        }}>
+          {new Date().toLocaleDateString('zh-CN', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            weekday: 'long'
+          })}
+        </div>
+      </div>
 
-      {/* 快捷操作 */}
-      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
+      {/* Quick Actions */}
+      <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginBottom: '16px' }}>便捷服务</h2>
+      <Row gutter={[20, 20]} style={{ marginBottom: '32px' }}>
         {quickActions.map((action, index) => (
           <Col xs={24} sm={12} lg={6} key={index}>
-            <Card
-              hoverable
+            <div
               onClick={action.action}
+              className="hover-up"
               style={{
-                textAlign: 'center',
                 cursor: 'pointer',
-                border: `2px solid ${action.color}20`,
-                transition: 'all 0.3s ease'
+                background: 'white',
+                border: '1px solid #e2e8f0',
+                borderRadius: '16px',
+                padding: '24px',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '16px'
               }}
-              bodyStyle={{ padding: '24px' }}
             >
-              <div style={{ marginBottom: '16px' }}>
-                {action.icon}
+              <Avatar 
+                shape="square" 
+                size={48} 
+                style={{ 
+                  backgroundColor: action.bgColor, 
+                  borderRadius: '12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }}
+                icon={action.icon}
+              />
+              <div style={{ flexGrow: 1 }}>
+                <h3 style={{
+                  margin: '0 0 4px 0',
+                  color: '#0f172a',
+                  fontSize: '16px',
+                  fontWeight: 700
+                }}>
+                  {action.title}
+                </h3>
+                <p style={{ color: '#64748b', fontSize: '13px', margin: 0, lineHeight: 1.4 }}>
+                  {action.description}
+                </p>
               </div>
-              <h3 style={{
-                marginBottom: '8px',
-                color: action.color,
-                fontSize: '18px',
-                fontWeight: 'bold'
-              }}>
-                {action.title}
-              </h3>
-              <p style={{ color: '#666', fontSize: '14px' }}>
-                {action.description}
-              </p>
-            </Card>
+            </div>
           </Col>
         ))}
       </Row>
 
-      {/* 统计信息和最近记录 */}
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={8}>
-          <Card title="预约统计" style={{ height: '100%' }}>
+      {/* Statistics and Calendar */}
+      <Row gutter={[24, 24]} style={{ marginBottom: '32px' }}>
+        <Col xs={24} md={8}>
+          <Card 
+            title={<span style={{ fontWeight: 700 }}>挂号预约统计</span>} 
+            bordered={false}
+            style={{ 
+              height: '100%', 
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -2px rgba(0, 0, 0, 0.01)',
+              border: '1px solid #e2e8f0',
+              borderRadius: '16px'
+            }}
+          >
             <Row gutter={16}>
               <Col span={12}>
                 <Statistic
                   title="今日预约"
                   value={stats.todayAppointments}
-                  prefix={<CalendarOutlined />}
-                  valueStyle={{ color: '#1890ff' }}
+                  prefix={<CalendarOutlined style={{ marginRight: '6px' }} />}
+                  valueStyle={{ color: '#0d9488', fontWeight: 800 }}
                 />
               </Col>
               <Col span={12}>
                 <Statistic
-                  title="本月预约"
+                  title="本月累计"
                   value={stats.monthAppointments}
-                  prefix={<CheckCircleOutlined />}
-                  valueStyle={{ color: '#52c41a' }}
+                  prefix={<CheckCircleOutlined style={{ marginRight: '6px' }} />}
+                  valueStyle={{ color: '#10b981', fontWeight: 800 }}
                 />
               </Col>
             </Row>
           </Card>
         </Col>
 
-        <Col xs={24} lg={8}>
-          <Card title="处方统计" style={{ height: '100%' }}>
+        <Col xs={24} md={8}>
+          <Card 
+            title={<span style={{ fontWeight: 700 }}>药品处方统计</span>}
+            bordered={false}
+            style={{ 
+              height: '100%', 
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -2px rgba(0, 0, 0, 0.01)',
+              border: '1px solid #e2e8f0',
+              borderRadius: '16px'
+            }}
+          >
             <Row gutter={16}>
               <Col span={12}>
                 <Statistic
-                  title="待支付药单"
+                  title="待支付处方"
                   value={stats.pendingPaymentPrescriptions}
-                  prefix={<MedicineBoxOutlined />}
-                  valueStyle={{ color: '#faad14' }}
+                  prefix={<MedicineBoxOutlined style={{ marginRight: '6px' }} />}
+                  valueStyle={{ color: '#f59e0b', fontWeight: 800 }}
                 />
               </Col>
               <Col span={12}>
                 <Statistic
-                  title="历史药单"
+                  title="历史处方数"
                   value={stats.historyPrescriptions}
-                  prefix={<CheckCircleOutlined />}
-                  valueStyle={{ color: '#52c41a' }}
+                  prefix={<CheckCircleOutlined style={{ marginRight: '6px' }} />}
+                  valueStyle={{ color: '#10b981', fontWeight: 800 }}
                 />
               </Col>
             </Row>
           </Card>
         </Col>
 
-        <Col xs={24} lg={8}>
-          <Card title="快速日历" style={{ height: '100%' }}>
+        <Col xs={24} md={8}>
+          <Card 
+            title={<span style={{ fontWeight: 700 }}>健康日历</span>} 
+            bordered={false}
+            style={{ 
+              height: '100%', 
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -2px rgba(0, 0, 0, 0.01)',
+              border: '1px solid #e2e8f0',
+              borderRadius: '16px'
+            }}
+            bodyStyle={{ padding: '12px' }}
+          >
             <Calendar
               fullscreen={false}
               style={{ border: 'none' }}
@@ -224,40 +294,41 @@ export default function PatientDashboard() {
         </Col>
       </Row>
 
-      {/* 最近预约 */}
-      <Row gutter={[16, 16]} style={{ marginTop: '24px' }}>
+      {/* Lists */}
+      <Row gutter={[24, 24]}>
         <Col xs={24} lg={12}>
           <Card
-            title={
-              <Space>
-                <ClockCircleOutlined />
-                <span>最近预约</span>
-              </Space>
-            }
+            bordered={false}
+            style={{ 
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -2px rgba(0, 0, 0, 0.01)',
+              border: '1px solid #e2e8f0',
+              borderRadius: '16px'
+            }}
+            title={<span style={{ fontWeight: 700 }}><ClockCircleOutlined /> 最近预约挂号</span>}
             extra={
-              <Button type="link" onClick={() => navigate('/patient/appointment')}>
-                查看全部
+              <Button type="link" onClick={() => navigate('/patient/appointment')} style={{ color: '#0d9488', fontWeight: 600 }}>
+                查看全部 <RightOutlined style={{ fontSize: '10px' }} />
               </Button>
             }
           >
             <List
               dataSource={upcomingAppointments}
               renderItem={item => (
-                <List.Item>
+                <List.Item style={{ padding: '16px 0' }}>
                   <List.Item.Meta
                     title={
                       <Space>
-                        <span>{item.doctor_name}</span>
-                        <Tag color="blue">{item.department}</Tag>
+                        <span style={{ fontWeight: 700, color: '#0f172a' }}>{item.doctor_name}</span>
+                        <Tag color="cyan">{item.department}</Tag>
                       </Space>
                     }
                     description={
-                      <Space>
-                        <span>{item.appointment_time}</span>
-                        <Tag color={getStatusColor(item.status)}>
+                      <div style={{ marginTop: '4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <span style={{ color: '#64748b', fontSize: '13px' }}>{item.appointment_time}</span>
+                        <Tag color={getStatusColor(item.status)} style={{ margin: 0 }}>
                           {getStatusText(item.status)}
                         </Tag>
-                      </Space>
+                      </div>
                     }
                   />
                 </List.Item>
@@ -268,39 +339,37 @@ export default function PatientDashboard() {
 
         <Col xs={24} lg={12}>
           <Card
-            title={
-              <Space>
-                <MedicineBoxOutlined />
-                <span>最近药单</span>
-              </Space>
-            }
+            bordered={false}
+            style={{ 
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -2px rgba(0, 0, 0, 0.01)',
+              border: '1px solid #e2e8f0',
+              borderRadius: '16px'
+            }}
+            title={<span style={{ fontWeight: 700 }}><MedicineBoxOutlined /> 最近开具处方</span>}
             extra={
-              <Button type="link" onClick={() => navigate('/patient/prescriptions')}>
-                查看全部
+              <Button type="link" onClick={() => navigate('/patient/prescriptions')} style={{ color: '#0d9488', fontWeight: 600 }}>
+                查看全部 <RightOutlined style={{ fontSize: '10px' }} />
               </Button>
             }
           >
             <List
               dataSource={recentPrescriptions}
               renderItem={item => (
-                <List.Item>
+                <List.Item style={{ padding: '16px 0' }}>
                   <List.Item.Meta
                     title={
-                      <Space>
-                        <span>处方 #{item.id}</span>
-                        <span>医生：{item.doctor_name}</span>
-                      </Space>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontWeight: 700, color: '#0f172a' }}>处方单 #{item.id.slice?.(-8) || item.id}</span>
+                        <span style={{ color: '#0d9488', fontWeight: 700 }}>¥{item.total_amount}</span>
+                      </div>
                     }
                     description={
-                      <Space>
-                        <span>{item.prescribed_date}</span>
-                        <Tag color={getStatusColor(item.status)}>
+                      <div style={{ marginTop: '4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <span style={{ color: '#64748b', fontSize: '13px' }}>开方医生：{item.doctor_name} · {item.prescribed_date}</span>
+                        <Tag color={getStatusColor(item.status)} style={{ margin: 0 }}>
                           {getStatusText(item.status)}
                         </Tag>
-                        <span style={{ color: '#1890ff', fontWeight: 'bold' }}>
-                          ¥{item.total_amount}
-                        </span>
-                      </Space>
+                      </div>
                     }
                   />
                 </List.Item>

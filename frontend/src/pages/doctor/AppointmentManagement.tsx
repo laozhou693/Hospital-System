@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { Table, Tag, Button, Modal, Form, Input, Select, DatePicker, Space, message, Card, Row, Col, Statistic, InputNumber } from 'antd'
-import { CheckOutlined, CloseOutlined, EyeOutlined, CalendarOutlined, UserOutlined, ClockCircleOutlined, MedicineBoxOutlined } from '@ant-design/icons'
+import { Table, Tag, Button, Modal, Form, Input, Select, DatePicker, Space, message, Card, Row, Col, Statistic, InputNumber, Avatar } from 'antd'
+import { CheckOutlined, CloseOutlined, EyeOutlined, CalendarOutlined, UserOutlined, ClockCircleOutlined, MedicineBoxOutlined, FilterOutlined, FormOutlined } from '@ant-design/icons'
 import api from '../../lib/api'
 import { useAuthStore } from '../../stores/authStore'
 import { useNavigate } from 'react-router-dom'
@@ -26,14 +26,6 @@ interface Appointment {
   created_at: string
   doctor_name?: string
   department?: string
-}
-
-interface Patient {
-  id: string
-  name: string
-  phone: string
-  age: number
-  gender: string
 }
 
 const AppointmentManagement: React.FC = () => {
@@ -108,13 +100,13 @@ const AppointmentManagement: React.FC = () => {
     switch (status) {
       case 'scheduled':
       case 'confirmed':
-        return 'blue'
+        return 'processing'
       case 'pending':
         return 'orange'
       case 'completed':
-        return 'green'
+        return 'success'
       case 'cancelled':
-        return 'red'
+        return 'error'
       default:
         return 'default'
     }
@@ -142,7 +134,7 @@ const AppointmentManagement: React.FC = () => {
     return matchesSearch
   })
 
-  const statistics = {
+  const stats = {
     total: appointments.length,
     scheduled: appointments.filter(a => a.status === 'scheduled').length,
     completed: appointments.filter(a => a.status === 'completed').length
@@ -159,9 +151,14 @@ const AppointmentManagement: React.FC = () => {
       title: '患者信息',
       key: 'patient',
       render: (record: Appointment) => (
-        <div>
-          <div className="font-medium">{record.patient_name}</div>
-          <div className="text-gray-500 text-sm">{record.patient_phone}</div>
+        <div className="flex items-center gap-2.5">
+          <Avatar size="default" className="bg-teal-50 text-teal-800 font-semibold flex items-center justify-center">
+            {record.patient_name.substring(0, 1)}
+          </Avatar>
+          <div>
+            <div className="font-semibold text-teal-950 text-sm">{record.patient_name}</div>
+            <div className="text-gray-400 text-xs font-mono mt-0.5">{record.patient_phone}</div>
+          </div>
         </div>
       )
     },
@@ -170,8 +167,13 @@ const AppointmentManagement: React.FC = () => {
       key: 'time',
       render: (record: Appointment) => (
         <div>
-          <div className="font-medium">{dayjs(record.appointment_date).format('MM月DD日')}</div>
-          <div className="text-gray-500 text-sm">{record.appointment_time}</div>
+          <div className="font-semibold text-gray-800 text-sm flex items-center gap-1">
+            <CalendarOutlined className="text-teal-600/70" />
+            {dayjs(record.appointment_date).format('YYYY年MM月DD日')}
+          </div>
+          <div className="text-gray-400 text-xs mt-1 flex items-center gap-1 pl-4">
+            <ClockCircleOutlined /> {record.appointment_time}
+          </div>
         </div>
       )
     },
@@ -179,10 +181,10 @@ const AppointmentManagement: React.FC = () => {
       title: '症状描述',
       dataIndex: 'symptoms',
       key: 'symptoms',
-      width: 200,
+      width: 240,
       render: (text: string) => (
-        <div className="max-w-xs truncate" title={text}>
-          {text || '-'}
+        <div className="max-w-xs truncate text-gray-600 text-xs italic" title={text}>
+          {text || '无描述'}
         </div>
       )
     },
@@ -191,25 +193,29 @@ const AppointmentManagement: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{getStatusText(status)}</Tag>
+        <Tag color={getStatusColor(status)} className="rounded-full px-2.5 py-0.5 font-medium text-xs">
+          {getStatusText(status)}
+        </Tag>
       )
     },
     {
       title: '操作',
       key: 'action',
       render: (record: Appointment) => (
-        <Space>
+        <Space size="small">
           <Button
             type="text"
+            className="text-teal-600 hover:text-teal-700 hover:bg-teal-50 flex items-center gap-1 font-medium text-xs rounded-lg"
             icon={<EyeOutlined />}
             onClick={() => handleViewDetails(record)}
           >
-            查看详情
+            详情
           </Button>
           <Button
             type="primary"
             size="small"
             icon={<MedicineBoxOutlined />}
+            className="bg-teal-600 hover:bg-teal-700 border-none rounded-lg text-xs"
             onClick={() => {
               navigate('/doctor/prescriptions', {
                 state: {
@@ -220,13 +226,14 @@ const AppointmentManagement: React.FC = () => {
               })
             }}
           >
-            开方
+            开处方
           </Button>
           {record.status === 'scheduled' && (
             <Button
               type="primary"
               size="small"
               icon={<CheckOutlined />}
+              className="bg-emerald-600 hover:bg-emerald-700 border-none rounded-lg text-xs"
               onClick={() => handleStatusUpdate(record.id, 'completed')}
             >
               完成
@@ -235,8 +242,10 @@ const AppointmentManagement: React.FC = () => {
           {record.status !== 'completed' && record.status !== 'cancelled' && (
             <Button
               danger
+              type="text"
               size="small"
               icon={<CloseOutlined />}
+              className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-xs"
               onClick={() => handleStatusUpdate(record.id, 'cancelled')}
             >
               取消
@@ -247,7 +256,6 @@ const AppointmentManagement: React.FC = () => {
     }
   ]
 
-  // 简易排班设置：为选定日期创建上午/下午排班并设定容量
   const [scheduleForm] = Form.useForm()
   const [daySlots, setDaySlots] = useState<any[]>([])
   const refreshDaySlots = async (dateStr: string) => {
@@ -255,20 +263,17 @@ const AppointmentManagement: React.FC = () => {
     const res = await api.get(`/appointments/doctor/${user.id}/schedules`, { params: { date: dateStr } })
     const list: any[] = Array.isArray(res.data) ? res.data : []
     const mapped = list.map(s => ({
-      period: Number(String(s.start_time).split(':')[0]) < 12 ? '上午排班' : '下午排班',
+      period: Number(String(s.start_time).split(':')[0]) < 12 ? '上午排班 (09:00-12:00)' : '下午排班 (13:00-17:00)',
       capacity: s.capacity,
       booked: s.booked_count
     }))
     setDaySlots(mapped)
   }
+
   const createOrUpdateAmPm = async (values: any) => {
     try {
       if (!user?.id) return
       const dateStr = values.workDate.format('YYYY-MM-DD')
-      // 获取医生已有排班
-      const my = await api.get('/doctor/schedules/my', { params: { doctor_id: Number(user.id) } })
-      const items: any[] = Array.isArray(my.data) ? my.data : []
-      const target = (startHour: number) => items.find(s => s.date === dateStr && Number(String(s.start_time).split(':')[0]) === startHour)
       const create = async (start: string, end: string, cap: number) => {
         await api.post('/doctor/schedules', {
           doctor_id: Number(user.id),
@@ -278,13 +283,11 @@ const AppointmentManagement: React.FC = () => {
           capacity: cap
         })
       }
-      // 上午 09:00-12:00（UPSERT，无需先删）
       const amCap = Number(values.amCapacity || 0)
       if (amCap > 0) await create('09:00:00', '12:00:00', amCap)
-      // 下午 13:00-17:00（UPSERT，无需先删）
       const pmCap = Number(values.pmCapacity || 0)
       if (pmCap > 0) await create('13:00:00', '17:00:00', pmCap)
-      message.success('排班已更新')
+      message.success('排班更新成功')
       await refreshDaySlots(dateStr)
     } catch (e) {
       message.error('更新排班失败')
@@ -292,218 +295,239 @@ const AppointmentManagement: React.FC = () => {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold mb-2">预约管理</h1>
-        <p className="text-gray-600">管理您的患者预约</p>
+    <div className="p-6 max-w-7xl mx-auto space-y-6">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-2xl font-bold text-gray-800 mb-1 flex items-center gap-2">
+          <CalendarOutlined className="text-teal-600" /> 患者预约管理
+        </h1>
+        <p className="text-gray-500 text-sm">查看、过滤、诊断及管理患者挂号预约。您可以通过下方排班工具配置您的门诊值班容量。</p>
       </div>
 
-      {/* 统计卡片 */}
-      <Row gutter={16} className="mb-6">
-        <Col span={6}>
-          <Card>
+      {/* Stats row */}
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={8}>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-r from-teal-50 to-white">
             <Statistic
-              title="总预约数"
-              value={statistics.total}
-              prefix={<CalendarOutlined />}
+              title={<span className="text-teal-700 font-medium">总预约数</span>}
+              value={stats.total}
+              prefix={<CalendarOutlined className="text-teal-600 mr-1" />}
+              valueStyle={{ color: '#0d9488', fontWeight: 700 }}
             />
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
+        <Col xs={24} sm={8}>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-r from-indigo-50 to-white">
             <Statistic
-              title="已预约"
-              value={statistics.scheduled}
-              valueStyle={{ color: '#1890ff' }}
-              prefix={<ClockCircleOutlined />}
+              title={<span className="text-indigo-700 font-medium">候诊人数</span>}
+              value={stats.scheduled}
+              valueStyle={{ color: '#4f46e5', fontWeight: 700 }}
+              prefix={<ClockCircleOutlined className="text-indigo-600 mr-1" />}
             />
           </Card>
         </Col>
-        <Col span={6}>
-          <Card>
+        <Col xs={24} sm={8}>
+          <Card className="hover-up border-none shadow-sm bg-gradient-to-r from-emerald-50 to-white">
             <Statistic
-              title="已完成"
-              value={statistics.completed}
-              valueStyle={{ color: '#52c41a' }}
-              prefix={<CheckOutlined />}
+              title={<span className="text-emerald-700 font-medium">今日已就诊</span>}
+              value={stats.completed}
+              valueStyle={{ color: '#059669', fontWeight: 700 }}
+              prefix={<CheckOutlined className="text-emerald-600 mr-1" />}
             />
           </Card>
         </Col>
-        <Col span={6} />
       </Row>
 
-      {/* 筛选器 */}
-      <Card className="mb-6">
-        <div className="flex flex-wrap gap-4 items-center">
-          <div>
-            <label className="block text-sm font-medium mb-1">状态筛选</label>
-            <Select
-              value={filterStatus}
-              onChange={setFilterStatus}
-              style={{ width: 120 }}
-            >
-              <Option value="all">全部</Option>
-              <Option value="scheduled">已预约</Option>
-              <Option value="completed">已完成</Option>
-              <Option value="cancelled">已取消</Option>
-            </Select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">日期范围</label>
-            <RangePicker
-              value={dateRange}
-              onChange={setDateRange}
-              style={{ width: 240 }}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">搜索患者</label>
-            <Input
-              placeholder="输入患者姓名或手机号"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              style={{ width: 200 }}
-              allowClear
-            />
-          </div>
-          <div className="mt-6">
-            <Button type="primary" onClick={fetchAppointments}>
-              刷新排班
-            </Button>
-          </div>
-        </div>
-      </Card>
+      {/* Filter and Doctor Duty schedule settings layout */}
+      <Row gutter={[24, 24]}>
+        <Col xs={24} lg={15}>
+          {/* Filters Card */}
+          <Card className="shadow-sm border border-gray-100 rounded-xl glass-card h-full" title={
+            <span className="flex items-center gap-1.5 font-bold text-gray-800">
+              <FilterOutlined className="text-teal-600" /> 预约筛选
+            </span>
+          }>
+            <Row gutter={[16, 16]} align="middle">
+              <Col xs={24} sm={8}>
+                <div className="text-xs text-gray-400 mb-1">预约状态</div>
+                <Select
+                  value={filterStatus}
+                  onChange={setFilterStatus}
+                  style={{ width: '100%' }}
+                  className="rounded-lg"
+                >
+                  <Option value="all">全部预约</Option>
+                  <Option value="scheduled">已预约 / 候诊中</Option>
+                  <Option value="completed">已完成门诊</Option>
+                  <Option value="cancelled">已取消</Option>
+                </Select>
+              </Col>
+              <Col xs={24} sm={8}>
+                <div className="text-xs text-gray-400 mb-1">日期范围</div>
+                <RangePicker
+                  value={dateRange}
+                  onChange={setDateRange}
+                  style={{ width: '100%' }}
+                  className="rounded-lg"
+                />
+              </Col>
+              <Col xs={24} sm={8}>
+                <div className="text-xs text-gray-400 mb-1">快速检索</div>
+                <Input
+                  placeholder="患者姓名或手机号"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  style={{ width: '100%' }}
+                  allowClear
+                  className="rounded-lg"
+                />
+              </Col>
+            </Row>
+          </Card>
+        </Col>
 
-      {/* 排班设置（上午/下午容量） */}
-      <Card className="mb-6" title={
-        <Space>
-          <CalendarOutlined />
-          <span>设置排班（上午/下午排班）</span>
-        </Space>
-      }>
-        <Form form={scheduleForm} layout="inline" onFinish={createOrUpdateAmPm}>
-          <Form.Item label="日期" name="workDate" rules={[{ required: true, message: '请选择日期' }]}
-          >
-            <DatePicker
-              disabledDate={disabledScheduleDate}
-              onChange={(d) => { if (d) refreshDaySlots(d.format('YYYY-MM-DD')) }}
-            />
-          </Form.Item>
-          <Form.Item label="上午排班" name="amCapacity">
-            <InputNumber min={0} max={200} placeholder="人数" />
-          </Form.Item>
-          <Form.Item label="下午排班" name="pmCapacity">
-            <InputNumber min={0} max={200} placeholder="人数" />
-          </Form.Item>
-          <Form.Item>
-            <Button type="primary" htmlType="submit">保存</Button>
-          </Form.Item>
-        </Form>
-      </Card>
+        <Col xs={24} lg={9}>
+          {/* Scheduling Setting */}
+          <Card className="shadow-sm border border-gray-100 rounded-xl glass-card" title={
+            <span className="flex items-center gap-1.5 font-bold text-gray-800">
+              <CalendarOutlined className="text-teal-600" /> 设置出诊容量 (AM/PM)
+            </span>
+          }>
+            <Form form={scheduleForm} layout="vertical" onFinish={createOrUpdateAmPm}>
+              <Row gutter={12}>
+                <Col span={24}>
+                  <Form.Item label="门诊日期" name="workDate" rules={[{ required: true, message: '请选择日期' }]}>
+                    <DatePicker
+                      className="w-full rounded-lg"
+                      disabledDate={disabledScheduleDate}
+                      onChange={(d) => { if (d) refreshDaySlots(d.format('YYYY-MM-DD')) }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="上午名额 (09-12点)" name="amCapacity">
+                    <InputNumber min={0} max={100} className="w-full rounded-lg" placeholder="容量人数" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item label="下午名额 (13-17点)" name="pmCapacity">
+                    <InputNumber min={0} max={100} className="w-full rounded-lg" placeholder="容量人数" />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <div className="flex justify-end mt-2">
+                <Button type="primary" htmlType="submit" className="bg-teal-600 hover:bg-teal-700 border-none rounded-lg w-full font-medium">
+                  发布排班配置
+                </Button>
+              </div>
+            </Form>
+          </Card>
+        </Col>
+      </Row>
 
-      {/* 当日容量概览 */}
+      {/* Slots Preview */}
       {daySlots.length > 0 && (
-        <Card className="mb-6" title="当日排班概览">
+        <Card className="shadow-sm border border-gray-100 rounded-xl overflow-hidden glass-card" title="选定日期出诊额度状态">
           <Table
             dataSource={daySlots}
             rowKey={(r) => r.period}
             pagination={false}
-            size="small"
+            size="middle"
             columns={[
-              { title: '时间段', dataIndex: 'period', key: 'period' },
-              { title: '容量', dataIndex: 'capacity', key: 'capacity' },
-              { title: '已预约', dataIndex: 'booked', key: 'booked' },
+              { title: '门诊时段', dataIndex: 'period', key: 'period', render: (val) => <span className="font-semibold text-teal-900">{val}</span> },
+              { title: '限定名额容量', dataIndex: 'capacity', key: 'capacity', render: (val) => <span className="font-semibold font-mono text-indigo-700">{val} 人</span> },
+              { title: '已挂号预约数', dataIndex: 'booked', key: 'booked', render: (val) => <span className="font-semibold font-mono text-emerald-600">{val} 人</span> },
             ]}
           />
         </Card>
       )}
 
-      {/* 预约列表 */}
-      <Card>
+      {/* Appointment Table */}
+      <Card className="shadow-sm border border-gray-100 rounded-xl overflow-hidden glass-card">
         <Table
           columns={columns}
           dataSource={filteredAppointments}
           loading={loading}
           rowKey="id"
           pagination={{
-            pageSize: 10,
-            showSizeChanger: true,
-            showTotal: (total) => `共 ${total} 条记录`
+            pageSize: 8,
+            showTotal: (total) => `共 ${total} 份预约记录`
           }}
         />
       </Card>
 
-      {/* 详情模态框 */}
+      {/* Details Modal */}
       <Modal
-        title="预约详情"
+        title={null}
         visible={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={[
-          <Button key="cancel" onClick={() => setModalVisible(false)}>
+          <Button key="cancel" className="rounded-lg" onClick={() => setModalVisible(false)}>
             取消
           </Button>,
-          <Button key="submit" type="primary" onClick={() => form.submit()}>
+          <Button key="submit" type="primary" className="bg-teal-600 hover:bg-teal-700 border-none rounded-lg" onClick={() => form.submit()}>
             保存备注
           </Button>
         ]}
         width={600}
+        centered
+        bodyStyle={{ padding: '24px' }}
       >
         {selectedAppointment && (
           <Form
             form={form}
             layout="vertical"
             onFinish={handleUpdateNotes}
+            className="space-y-4"
           >
-            <div className="mb-4 p-4 bg-gray-50 rounded-lg">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm text-gray-600">患者姓名</label>
-                  <div className="font-medium">{selectedAppointment.patient_name}</div>
-                </div>
-                <div>
-                  <label className="text-sm text-gray-600">联系电话</label>
-                  <div className="font-medium">{selectedAppointment.patient_phone}</div>
-                </div>
-                <div>
-                  <label className="text-sm text-gray-600">预约日期</label>
-                  <div className="font-medium">{dayjs(selectedAppointment.appointment_date).format('YYYY年MM月DD日')}</div>
-                </div>
-                <div>
-                  <label className="text-sm text-gray-600">预约时间</label>
-                  <div className="font-medium">{selectedAppointment.appointment_time}</div>
-                </div>
-                <div>
-                  <label className="text-sm text-gray-600">状态</label>
-                  <div>
-                    <Tag color={getStatusColor(selectedAppointment.status)}>
-                      {getStatusText(selectedAppointment.status)}
-                    </Tag>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm text-gray-600">创建时间</label>
-                  <div className="font-medium">{dayjs(selectedAppointment.created_at).format('MM月DD日 HH:mm')}</div>
-                </div>
+            <div className="pb-3 border-b border-gray-100 flex items-center gap-2">
+              <FormOutlined className="text-teal-600 text-lg" />
+              <h3 className="text-base font-bold text-gray-800 m-0">患者就诊详情</h3>
+            </div>
+
+            <div className="p-4 bg-teal-50/20 rounded-xl border border-teal-500/5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm text-gray-600">
+              <div>
+                <span className="text-gray-400 block text-xs">患者姓名</span>
+                <span className="font-semibold text-teal-950">{selectedAppointment.patient_name}</span>
+              </div>
+              <div>
+                <span className="text-gray-400 block text-xs">联系电话</span>
+                <span className="font-semibold font-mono text-teal-950">{selectedAppointment.patient_phone}</span>
+              </div>
+              <div>
+                <span className="text-gray-400 block text-xs">预约时间</span>
+                <span className="font-semibold text-gray-800">
+                  {dayjs(selectedAppointment.appointment_date).format('YYYY年MM月DD日')} | {selectedAppointment.appointment_time}
+                </span>
+              </div>
+              <div>
+                <span className="text-gray-400 block text-xs">预约状态</span>
+                <Tag color={getStatusColor(selectedAppointment.status)} className="m-0 rounded-full px-2 text-xs">
+                  {getStatusText(selectedAppointment.status)}
+                </Tag>
               </div>
             </div>
 
             <Form.Item
-              label="症状描述"
+              label="患者主诉 / 症状描述"
               name="symptoms"
             >
               <TextArea
                 rows={3}
-                placeholder="请输入患者症状描述"
+                className="rounded-lg"
+                placeholder="患者预约时填写的症状描述"
+                disabled
               />
             </Form.Item>
 
             <Form.Item
-              label="医生备注"
+              label="医生诊疗备注"
               name="notes"
             >
               <TextArea
                 rows={3}
-                placeholder="请输入医生备注"
+                className="rounded-lg"
+                placeholder="在此输入本次问诊的详细诊断意见或康复嘱咐"
               />
             </Form.Item>
           </Form>
@@ -514,3 +538,4 @@ const AppointmentManagement: React.FC = () => {
 }
 
 export default AppointmentManagement
+

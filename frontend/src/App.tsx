@@ -35,7 +35,38 @@ function App() {
     }
   }, [])
   return (
-    <ConfigProvider locale={zhCN}>
+    <ConfigProvider
+      locale={zhCN}
+      theme={{
+        token: {
+          colorPrimary: '#0d9488', // Teal
+          colorInfo: '#4f46e5', // Indigo
+          colorSuccess: '#10b981', // Emerald
+          colorWarning: '#f59e0b', // Amber
+          colorError: '#ef4444', // Rose/Red
+          colorTextBase: '#1f2937', // Dark Gray
+          borderRadius: 12,
+          fontFamily: '"Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        },
+        components: {
+          Card: {
+            boxShadowTertiary: '0 10px 30px -10px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.01)',
+          },
+          Button: {
+            controlHeight: 40,
+            borderRadius: 8,
+          },
+          Input: {
+            controlHeight: 40,
+            borderRadius: 8,
+          },
+          Select: {
+            controlHeight: 40,
+            borderRadius: 8,
+          },
+        }
+      }}
+    >
       <QueryClientProvider client={queryClient}>
         <HashRouter>
           <Suspense fallback={
@@ -45,9 +76,10 @@ function App() {
               alignItems: 'center', 
               height: '100vh',
               fontSize: '16px',
-              color: '#666'
+              color: '#0d9488',
+              fontWeight: '600'
             }}>
-              加载中...
+              <div className="animate-pulse">正在进入健康管理系统...</div>
             </div>
           }>
             <ErrorBoundary>

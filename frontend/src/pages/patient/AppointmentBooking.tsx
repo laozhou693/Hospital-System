@@ -15,7 +15,8 @@ import {
   Avatar,
   Row,
   Col,
-  Statistic
+  Statistic,
+  List
 } from 'antd'
 import { Modal } from 'antd'
 import { Rate } from "antd";
@@ -94,6 +95,7 @@ export default function AppointmentBooking() {
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null)
   const [selectedDate, setSelectedDate] = useState<dayjs.Dayjs | null>(null)
   const [selectedDepartment, setSelectedDepartment] = useState<string | null>(null)
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string | null>(null)
   // 简化为“上/下午”选择
   const [myAppointments, setMyAppointments] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
@@ -149,6 +151,7 @@ export default function AppointmentBooking() {
     const doctor = doctors.find(d => d.id === doctorId)
     setSelectedDoctor(doctor || null)
     setSelectedDate(null)
+    setSelectedTimeSlot(null)
     form.setFieldsValue({ appointmentDate: null, appointmentTime: null })
   }
 
@@ -156,6 +159,7 @@ export default function AppointmentBooking() {
   const handleDateChange = (date: dayjs.Dayjs | null) => {
     setSelectedDate(date)
     setSchedules([])
+    setSelectedTimeSlot(null)
     form.setFieldsValue({ appointmentTime: null })
 
     if (date && selectedDoctor) {
@@ -384,11 +388,14 @@ export default function AppointmentBooking() {
   }
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div style={{ padding: '4px' }}>
       <Row gutter={[24, 24]}>
         {/* 左侧预约表单 */}
         <Col xs={24} lg={12}>
-          <Card title="预约医生" style={{ height: '100%' }}>
+          <Card 
+            title={<span style={{ fontWeight: 700 }}>在线预约专家挂号</span>} 
+            style={{ height: '100%', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.01)' }}
+          >
             <Form
               form={form}
               layout="vertical"
@@ -463,23 +470,63 @@ export default function AppointmentBooking() {
                 name="appointmentTime"
                 rules={[{ required: true, message: '请选择预约时间' }]}
               >
-                <Select
-                  placeholder="请选择上/下午"
-                  disabled={!selectedDoctor || !selectedDate}
-                  allowClear
-                >
-                  {schedules.map(s => {
-                    const label = getPeriodLabel(s)
-                    const full = s.fully_booked ?? (s.booked_count >= s.capacity)
-                    const text = full ? `${label}（已预约满）` : label
-                    const value = `${s.id}|${label}`
-                    return (
-                      <Option key={value} value={value} disabled={full}>
-                        {text}
-                      </Option>
-                    )
-                  })}
-                </Select>
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', width: '100%' }}>
+                  {(!selectedDoctor || !selectedDate) ? (
+                    <div style={{ color: '#94a3b8', fontSize: '13px', padding: '8px 0' }}>请先选择医生和日期</div>
+                  ) : schedules.length === 0 ? (
+                    <div style={{ color: '#ef4444', fontSize: '13px', padding: '8px 0' }}>该医生在此日期暂无排班</div>
+                  ) : (
+                    schedules.map(s => {
+                      const label = getPeriodLabel(s)
+                      const full = s.fully_booked ?? (s.booked_count >= s.capacity)
+                      const value = `${s.id}|${label}`
+                      const isSelected = selectedTimeSlot === value
+                      
+                      return (
+                        <div
+                          key={s.id}
+                          onClick={() => {
+                            if (!full) {
+                              setSelectedTimeSlot(value)
+                              form.setFieldsValue({ appointmentTime: value })
+                            }
+                          }}
+                          style={{
+                            flex: 1,
+                            minWidth: '120px',
+                            padding: '12px 16px',
+                            borderRadius: '12px',
+                            border: isSelected 
+                              ? '2px solid #0d9488' 
+                              : full 
+                                ? '1px solid #fee2e2' 
+                                : '1px solid #e2e8f0',
+                            backgroundColor: isSelected 
+                              ? '#f0fdfa' 
+                              : full 
+                                ? '#fef2f2' 
+                                : 'white',
+                            color: isSelected 
+                              ? '#0d9488' 
+                              : full 
+                                ? '#94a3b8' 
+                                : '#1e293b',
+                            cursor: full ? 'not-allowed' : 'pointer',
+                            textAlign: 'center',
+                            transition: 'all 0.2s ease',
+                            opacity: full ? 0.75 : 1
+                          }}
+                          className={full ? '' : 'hover-up'}
+                        >
+                          <div style={{ fontWeight: 'bold', fontSize: '14px' }}>{label}</div>
+                          <div style={{ fontSize: '12px', marginTop: '4px', color: full ? '#ef4444' : '#64748b' }}>
+                            {full ? '已约满' : `余量: ${s.capacity - s.booked_count}/${s.capacity}`}
+                          </div>
+                        </div>
+                      )
+                    })
+                  )}
+                </div>
               </Form.Item>
 
               <Form.Item
@@ -492,7 +539,7 @@ export default function AppointmentBooking() {
                 />
               </Form.Item>
 
-              <Form.Item>
+              <Form.Item style={{ marginTop: '24px' }}>
                 <Button
                   type="primary"
                   htmlType="submit"
@@ -500,8 +547,17 @@ export default function AppointmentBooking() {
                   block
                   size="large"
                   icon={<CalendarOutlined />}
+                  className="btn-glow-teal"
+                  style={{
+                    background: 'linear-gradient(135deg, #0d9488 0%, #0d9488 100%)',
+                    border: 'none',
+                    height: '45px',
+                    borderRadius: '8px',
+                    fontWeight: 'bold',
+                    fontSize: '15px'
+                  }}
                 >
-                  提交预约
+                  确认提交预约
                 </Button>
               </Form.Item>
             </Form>
@@ -510,36 +566,80 @@ export default function AppointmentBooking() {
 
         {/* 右侧医生列表 */}
         <Col xs={24} lg={12}>
-          <Card title="医生列表" style={{ height: '100%' }}>
-            <Table
-              columns={doctorColumns}
-              dataSource={filteredDoctors}
-              loading={loading}
-              rowKey="id"
-              pagination={false}
-              size="small"
-              onRow={(record) => ({
-                onClick: () => {
-                  form.setFieldsValue({ doctorId: record.id })
-                  handleDoctorChange(record.id)
-                },
-                style: { cursor: 'pointer' }
-              })}
-            />
+          <Card title={<span style={{ fontWeight: 700 }}>专家医生列表</span>} style={{ height: '100%' }}>
+            <div style={{ maxHeight: '600px', overflowY: 'auto', paddingRight: '4px' }} className="scroll-premium">
+              <List
+                dataSource={filteredDoctors}
+                loading={loading}
+                renderItem={(doc) => {
+                  const isSelected = selectedDoctor?.id === doc.id
+                  return (
+                    <List.Item style={{ padding: 0, border: 'none', marginBottom: '12px' }}>
+                      <Card
+                        hoverable
+                        onClick={() => {
+                          form.setFieldsValue({ doctorId: doc.id })
+                          handleDoctorChange(doc.id)
+                        }}
+                        style={{
+                          width: '100%',
+                          border: isSelected ? '2px solid #0d9488' : '1px solid #e2e8f0',
+                          borderRadius: '16px',
+                          backgroundColor: isSelected ? '#f0fdfa' : 'white',
+                          transition: 'all 0.3s ease'
+                        }}
+                        bodyStyle={{ padding: '20px' }}
+                      >
+                        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+                          <Avatar 
+                            size={52} 
+                            icon={<UserOutlined />} 
+                            style={{ 
+                              backgroundColor: isSelected ? '#0d9488' : '#f1f5f9',
+                              color: isSelected ? 'white' : '#0d9488',
+                              border: isSelected ? 'none' : '1px solid #99f6e4',
+                              flexShrink: 0
+                            }}
+                          />
+                          <div style={{ flexGrow: 1 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
+                              <span style={{ fontWeight: 800, fontSize: '16px', color: '#0f172a' }}>{doc.name || '未命名医生'}</span>
+                              <span style={{ fontSize: '12px', color: '#faad14', fontWeight: 600 }}>
+                                {doc.avg_rating !== undefined ? `⭐ ${doc.avg_rating.toFixed(1)}` : '⭐ 5.0'}
+                              </span>
+                            </div>
+                            <div style={{ marginTop: '4px', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                              <Tag color="cyan" style={{ margin: 0 }}>{doc.department || '常规科室'}</Tag>
+                              <span style={{ color: '#64748b', fontSize: '13px' }}>{doc.title || '医师'}</span>
+                            </div>
+                            <div style={{ marginTop: '8px', fontSize: '12px', color: '#94a3b8' }}>
+                              执业号: {doc.license_number || 'DOC20230001'} · {doc.hospital || '所属医院'}
+                            </div>
+                          </div>
+                        </div>
+                      </Card>
+                    </List.Item>
+                  )
+                }}
+              />
+            </div>
           </Card>
         </Col>
       </Row>
 
       {/* 我的预约记录 */}
-      <Row style={{ marginTop: '24px' }}>
+      <Row style={{ marginTop: '28px' }}>
         <Col span={24}>
-          <Card title="我的预约记录">
+          <Card 
+            title={<span style={{ fontWeight: 700 }}>我的预约历史记录</span>}
+            style={{ borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.01)' }}
+          >
             <Table
               columns={appointmentColumns}
               dataSource={myAppointments}
               rowKey="id"
-              pagination={false}
-              size="small"
+              pagination={myAppointments.length > 5 ? { pageSize: 5 } : false}
+              size="middle"
             />
           </Card>
         </Col>

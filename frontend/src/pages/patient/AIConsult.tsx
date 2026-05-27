@@ -200,7 +200,7 @@ export default function AIConsult() {
       const errorMsg: Message = {
         id: `msg_err_${Date.now()}`,
         role: 'assistant',
-        content: '抱歉，刚才的请求遇到问题。请稍后再试。',
+        content: '抱歉，服务出现问题。请稍后再试。',
         timestamp: new Date().toISOString()
       }
       setMessages(prev => [...prev, errorMsg])
@@ -215,8 +215,10 @@ export default function AIConsult() {
 
   const clearHistory = () => {
     Modal.confirm({
-      title: '确认清空',
-      content: '确定要开始新的咨询吗？当前对话将被保存到历史记录中。',
+      title: '确认清除',
+      content: '确定要开始新对话吗？这会将当前对话存入历史记录中。',
+      okText: '确认',
+      cancelText: '取消',
       onOk: () => {
         startNewConsultation()
       }
@@ -224,47 +226,122 @@ export default function AIConsult() {
   }
 
   return (
-    <div className="h-[calc(100vh-100px)] flex flex-col bg-gray-50 p-4 rounded-xl">
-      <div className="flex justify-between items-center mb-4 bg-white p-4 rounded-lg shadow-sm">
-        <div className="flex items-center gap-3">
-          <Avatar size="large" icon={<RobotOutlined />} className="bg-blue-500" />
+    <div style={{ 
+      height: 'calc(100vh - 120px)', 
+      display: 'flex', 
+      flexDirection: 'column', 
+      background: '#f8fafc',
+      padding: '4px'
+    }}>
+      {/* Chat Header */}
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center', 
+        marginBottom: '20px', 
+        background: 'white', 
+        padding: '16px 24px', 
+        borderRadius: '16px',
+        border: '1px solid #e2e8f0',
+        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.01)'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <Avatar 
+            size="large" 
+            icon={<RobotOutlined />} 
+            style={{ 
+              background: 'linear-gradient(135deg, #0d9488 0%, #0d9488 100%)',
+              color: 'white',
+              boxShadow: '0 4px 10px rgba(13, 148, 136, 0.3)'
+            }} 
+          />
           <div>
-            <h2 className="text-lg font-bold m-0">AI 智能医疗助手</h2>
-            <span className="text-xs text-gray-500">基于大语言模型 • 仅供参考</span>
+            <h2 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: '#0f172a' }}>AI 智能健康助手</h2>
+            <span style={{ fontSize: '12px', color: '#64748b' }}>基于大语言模型 • 智能健康咨询仅供参考</span>
           </div>
         </div>
-        <Space>
-          <Button icon={<HistoryOutlined />} onClick={() => setHistoryModalVisible(true)}>历史记录</Button>
-          <Button icon={<ClearOutlined />} onClick={clearHistory}>新对话</Button>
+        <Space size="middle">
+          <Button 
+            icon={<HistoryOutlined />} 
+            onClick={() => setHistoryModalVisible(true)}
+            style={{ borderRadius: '8px', border: '1px solid #e2e8f0', fontWeight: 500 }}
+          >
+            历史记录
+          </Button>
+          <Button 
+            icon={<ClearOutlined />} 
+            onClick={clearHistory}
+            style={{ borderRadius: '8px', border: '1px solid #e2e8f0', fontWeight: 500 }}
+          >
+            新对话
+          </Button>
         </Space>
       </div>
 
-      <div className="flex-1 overflow-y-auto mb-4 px-4 space-y-6 custom-scrollbar">
+      {/* Message Area */}
+      <div 
+        style={{ 
+          flexGrow: 1, 
+          overflowY: 'auto', 
+          marginBottom: '20px', 
+          padding: '0 8px 16px 8px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '24px'
+        }}
+        className="scroll-premium"
+      >
         {messages.map((msg) => (
           <div
             key={msg.id}
-            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            style={{
+              display: 'flex',
+              justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
+              width: '100%'
+            }}
           >
-            <div className={`flex max-w-[80%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} gap-3`}>
+            <div style={{ 
+              display: 'flex', 
+              maxWidth: '85%', 
+              flexDirection: msg.role === 'user' ? 'row-reverse' : 'row', 
+              gap: '12px',
+              alignItems: 'flex-start'
+            }}>
               <Avatar
                 icon={msg.role === 'user' ? <UserOutlined /> : <RobotOutlined />}
-                className={msg.role === 'user' ? 'bg-green-500 flex-shrink-0' : 'bg-blue-500 flex-shrink-0'}
+                style={{
+                  backgroundColor: msg.role === 'user' ? '#0d9488' : '#f1f5f9',
+                  color: msg.role === 'user' ? 'white' : '#0d9488',
+                  border: msg.role === 'user' ? 'none' : '1px solid #99f6e4',
+                  flexShrink: 0
+                }}
               />
-              <div className={`
-                p-4 rounded-2xl shadow-sm text-sm leading-relaxed
-                ${msg.role === 'user'
-                  ? 'bg-green-50 text-gray-800 rounded-tr-none'
-                  : 'bg-white text-gray-800 rounded-tl-none border border-gray-100'}
-              `}>
+              <div style={{
+                padding: '16px 20px',
+                borderRadius: msg.role === 'user' ? '16px 16px 0 16px' : '16px 16px 16px 0',
+                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -2px rgba(0, 0, 0, 0.01)',
+                fontSize: '14px',
+                lineHeight: 1.6,
+                background: msg.role === 'user' ? '#e6f4f1' : 'white',
+                color: '#1e293b',
+                border: msg.role === 'user' ? '1px solid #b2dfdb' : '1px solid #e2e8f0',
+                position: 'relative'
+              }}>
                 {msg.role === 'assistant' ? (
                   <div className="markdown-body">
                     <ReactMarkdown>{msg.content}</ReactMarkdown>
-                    {/* 识别科室推荐并显示挂号按钮 */}
+                    {/* Dynamic Clinic suggestion parser */}
                     {msg.content.includes('推荐科室') && (
-                      <div className="mt-3 pt-3 border-t border-gray-100">
+                      <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e2e8f0' }}>
                         <Button
                           type="primary"
                           size="small"
+                          style={{
+                            background: 'linear-gradient(135deg, #0d9488 0%, #0d9488 100%)',
+                            border: 'none',
+                            borderRadius: '6px',
+                            fontWeight: '600'
+                          }}
                           onClick={() => {
                             const match = msg.content.match(/推荐科室[：:]\s*([^\s\]]+)/);
                             if (match && match[1]) {
@@ -274,7 +351,7 @@ export default function AIConsult() {
                             }
                           }}
                         >
-                          立即挂号
+                          立即前往挂号
                         </Button>
                       </div>
                     )}
@@ -282,7 +359,12 @@ export default function AIConsult() {
                 ) : (
                   msg.content
                 )}
-                <div className={`text-xs mt-2 ${msg.role === 'user' ? 'text-green-700/60' : 'text-gray-400'}`}>
+                <div style={{ 
+                  fontSize: '11px', 
+                  marginTop: '8px', 
+                  color: msg.role === 'user' ? '#0f766e' : '#94a3b8',
+                  textAlign: msg.role === 'user' ? 'right' : 'left'
+                }}>
                   {moment(msg.timestamp).format('HH:mm')}
                 </div>
               </div>
@@ -290,13 +372,22 @@ export default function AIConsult() {
           </div>
         ))}
         {loading && (
-          <div className="flex justify-start">
-            <div className="flex gap-3 bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-gray-100 items-center">
-              <Avatar size="small" icon={<RobotOutlined />} className="bg-blue-500" />
-              <div className="flex gap-1">
-                <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '0s' }}></div>
-                <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+          <div style={{ display: 'flex', justifyContent: 'flex-start', width: '100%' }}>
+            <div style={{ 
+              display: 'flex', 
+              gap: '12px', 
+              alignItems: 'center', 
+              background: 'white', 
+              padding: '16px 20px', 
+              borderRadius: '16px 16px 16px 0', 
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.01)',
+              border: '1px solid #e2e8f0'
+            }}>
+              <Avatar size="small" icon={<RobotOutlined />} style={{ backgroundColor: '#f0fdfa', color: '#0d9488', border: '1px solid #99f6e4' }} />
+              <div style={{ display: 'flex', gap: '4px' }}>
+                <div style={{ width: '8px', height: '8px', backgroundColor: '#0d9488', borderRadius: '50%' }} className="animate-bounce" />
+                <div style={{ width: '8px', height: '8px', backgroundColor: '#0d9488', borderRadius: '50%', animationDelay: '0.2s' }} className="animate-bounce" />
+                <div style={{ width: '8px', height: '8px', backgroundColor: '#0d9488', borderRadius: '50%', animationDelay: '0.4s' }} className="animate-bounce" />
               </div>
             </div>
           </div>
@@ -304,90 +395,157 @@ export default function AIConsult() {
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Suggested Questions */}
       {messages.length < 2 && (
-        <div className="mb-6 px-10">
-          <div className="grid grid-cols-2 gap-3">
+        <div style={{ marginBottom: '24px', padding: '0 16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
             {quickQuestions.map((q, idx) => (
               <div
                 key={idx}
-                className="bg-white p-3 rounded-lg border border-gray-200 cursor-pointer hover:border-blue-400 hover:text-blue-600 transition-colors text-sm text-gray-600 flex items-center gap-2"
+                className="hover-up"
+                style={{
+                  background: 'white',
+                  padding: '14px 16px',
+                  borderRadius: '12px',
+                  border: '1px solid #e2e8f0',
+                  cursor: 'pointer',
+                  fontSize: '13px',
+                  color: '#475569',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  lineHeight: '1.4'
+                }}
                 onClick={() => handleQuickQuestion(q)}
               >
-                <BulbOutlined className="text-yellow-500" /> {q}
+                <BulbOutlined style={{ color: '#f59e0b', fontSize: '16px' }} /> <span>{q}</span>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      <div className="bg-white p-4 rounded-xl shadow-lg border border-gray-100">
-        <div className="flex gap-2">
+      {/* Chat Footer Input Area */}
+      <div style={{ 
+        background: 'white', 
+        padding: '20px', 
+        borderRadius: '16px', 
+        boxShadow: '0 10px 30px -10px rgba(0, 0, 0, 0.05)', 
+        border: '1px solid #e2e8f0'
+      }}>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end' }}>
           <TextArea
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             placeholder="请详细描述您的症状，例如：'我头痛三天了，伴有恶心'..."
-            autoSize={{ minRows: 1, maxRows: 4 }}
+            autoSize={{ minRows: 2, maxRows: 5 }}
             onPressEnter={(e) => {
               if (!e.shiftKey) {
                 e.preventDefault()
                 handleSendMessage()
               }
             }}
-            className="resize-none border-gray-200 hover:border-blue-400 focus:border-blue-500"
+            style={{ 
+              resize: 'none', 
+              borderRadius: '8px',
+              padding: '12px',
+              border: '1px solid #cbd5e1'
+            }}
           />
           <Button
             type="primary"
             icon={<SendOutlined />}
             onClick={handleSendMessage}
             loading={loading}
-            className="h-auto px-6 rounded-lg shadow-md shadow-blue-200"
+            className="btn-glow-teal"
+            style={{ 
+              height: '45px',
+              padding: '0 24px', 
+              borderRadius: '8px', 
+              fontWeight: 'bold',
+              border: 'none',
+              background: 'linear-gradient(135deg, #0d9488 0%, #0d9488 100%)'
+            }}
           >
             发送
           </Button>
         </div>
-        <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-          {commonSymptoms.slice(0, 8).map(sym => (
+        
+        {/* Symptom Tag suggestions */}
+        <div style={{ marginTop: '16px', display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }} className="scroll-premium">
+          {commonSymptoms.slice(0, 10).map(sym => (
             <Tag
               key={sym}
-              className="cursor-pointer hover:bg-blue-50 hover:text-blue-600 border-gray-200 transition-colors px-3 py-1"
+              style={{
+                cursor: 'pointer',
+                padding: '4px 12px',
+                borderRadius: '6px',
+                border: '1px solid #e2e8f0',
+                backgroundColor: '#f8fafc',
+                color: '#475569',
+                fontWeight: 500,
+                transition: 'all 0.2s'
+              }}
+              className="hover-up"
               onClick={() => setInputValue(prev => prev ? `${prev}，${sym}` : sym)}
             >
               + {sym}
             </Tag>
           ))}
-          <Tag className="cursor-pointer border-dashed" onClick={() => setSymptomModalVisible(true)}>更多...</Tag>
+          <Tag 
+            style={{ 
+              cursor: 'pointer', 
+              borderStyle: 'dashed',
+              padding: '4px 12px',
+              borderRadius: '6px',
+              color: '#0d9488',
+              borderColor: '#0d9488'
+            }} 
+            onClick={() => setSymptomModalVisible(true)}
+          >
+            更多症状...
+          </Tag>
         </div>
       </div>
 
+      {/* History Dialog */}
       <Modal
-        title="咨询历史"
+        title={<span style={{ fontWeight: 700 }}>挂号咨询历史对话</span>}
         open={historyModalVisible}
         onCancel={() => setHistoryModalVisible(false)}
         footer={null}
+        bodyStyle={{ padding: '8px 0' }}
       >
         <List
           dataSource={consultationHistory}
           renderItem={item => (
             <List.Item
-              className="cursor-pointer hover:bg-gray-50 transition-colors rounded-md px-2"
+              style={{
+                cursor: 'pointer',
+                padding: '12px 24px',
+                borderBottom: '1px solid #f1f5f9',
+                transition: 'background-color 0.2s'
+              }}
+              className="hover-up"
               onClick={() => {
                 loadHistoryConsultation(item.id)
                 setHistoryModalVisible(false)
               }}
             >
               <List.Item.Meta
-                avatar={<Avatar icon={<RobotOutlined />} className="bg-gray-200" />}
-                title={item.title}
-                description={moment(item.created_at).format('YYYY-MM-DD HH:mm')}
+                avatar={<Avatar icon={<RobotOutlined />} style={{ backgroundColor: '#f0fdfa', color: '#0d9488' }} />}
+                title={<span style={{ fontWeight: 'bold', color: '#1e293b' }}>{item.title}</span>}
+                description={<span style={{ fontSize: '12px' }}>{moment(item.created_at).format('YYYY-MM-DD HH:mm')}</span>}
               />
-              <Tag>{item.message_count} 条对话</Tag>
+              <Tag color="cyan">{item.message_count} 轮对话</Tag>
             </List.Item>
           )}
         />
       </Modal>
 
+      {/* Symptoms Selector Dialog */}
       <Modal
-        title="选择症状"
+        title={<span style={{ fontWeight: 700 }}>选择常见健康症状</span>}
         open={symptomModalVisible}
         onCancel={() => setSymptomModalVisible(false)}
         onOk={() => {
@@ -402,17 +560,23 @@ export default function AIConsult() {
           setSymptomModalVisible(false)
           symptomForm.resetFields()
         }}
+        okText="确认选择"
+        cancelText="取消"
       >
-        <Form form={symptomForm}>
-          <div className="max-h-[400px] overflow-y-auto">
-            {/* 简化的症状选择器，实际可按部位分类 */}
+        <Form form={symptomForm} style={{ paddingTop: '16px' }}>
+          <div style={{ maxHeight: '360px', overflowY: 'auto' }}>
             <Form.Item name="symptoms">
-              <Select mode="multiple" placeholder="请选择症状" style={{ width: '100%' }}>
+              <Select 
+                mode="multiple" 
+                placeholder="请多选选择您的症状" 
+                style={{ width: '100%' }}
+                maxTagCount="responsive"
+              >
                 {commonSymptoms.map(s => <Option key={s} value={s}>{s}</Option>)}
               </Select>
             </Form.Item>
-            <div className="text-gray-500 text-sm">
-              提示：您可以直接在输入框中描述更详细的症状。
+            <div style={{ color: '#64748b', fontSize: '13px', marginTop: '8px' }}>
+              提示：选择完成后将自动填充到主输入框中，您可以继续补充病情细节描述。
             </div>
           </div>
         </Form>

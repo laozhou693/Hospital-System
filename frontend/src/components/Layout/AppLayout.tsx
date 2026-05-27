@@ -14,7 +14,8 @@ import {
   ScheduleOutlined,
   UserSwitchOutlined,
   DatabaseOutlined,
-  DollarOutlined
+  DollarOutlined,
+  HeartFilled
 } from '@ant-design/icons'
 
 const { Header, Sider, Content } = Layout
@@ -189,7 +190,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
   ]
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
+    <Layout style={{ minHeight: '100vh', background: '#f8fafc' }}>
       <Sider
         width={240}
         style={{
@@ -200,63 +201,117 @@ export default function AppLayout({ children }: AppLayoutProps) {
           top: 0,
           bottom: 0,
           background: '#fff',
-          borderRight: '1px solid #f0f0f0'
+          borderRight: '1px solid #e2e8f0',
+          boxShadow: '4px 0 24px 0 rgba(148, 163, 184, 0.05)'
         }}
       >
         <div style={{
           height: '64px',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          borderBottom: '1px solid #f0f0f0',
-          background: '#1890ff'
+          gap: '8px',
+          padding: '0 24px',
+          borderBottom: '1px solid #e2e8f0',
+          background: '#fff'
         }}>
-          <h1 style={{
+          <span style={{ 
+            background: 'linear-gradient(135deg, #0d9488, #0f766e)',
             color: 'white',
-            margin: 0,
-            fontSize: '18px',
-            fontWeight: 'bold'
+            borderRadius: '6px',
+            width: '32px',
+            height: '32px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '16px',
+            fontWeight: 'bold',
+            boxShadow: '0 4px 10px rgba(13, 148, 136, 0.3)'
           }}>
-            医院管理系统
+            <HeartFilled />
+          </span>
+          <h1 style={{
+            color: '#0f172a',
+            margin: 0,
+            fontSize: '16px',
+            fontWeight: 800,
+            letterSpacing: '0.5px'
+          }}>
+            健康管理中心
           </h1>
         </div>
         <Menu
           mode="inline"
           selectedKeys={[location.pathname]}
           items={getMenuItems()}
-          style={{ borderRight: 0 }}
+          style={{ 
+            borderRight: 0, 
+            padding: '12px 8px',
+            background: '#fff'
+          }}
+          className="scroll-premium"
         />
       </Sider>
 
-      <Layout style={{ marginLeft: 240 }}>
+      <Layout style={{ marginLeft: 240, background: '#f8fafc' }}>
         <Header
           style={{
-            padding: '0 24px',
+            padding: '0 32px',
             background: '#fff',
-            borderBottom: '1px solid #f0f0f0',
+            borderBottom: '1px solid #e2e8f0',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between'
+            justifyContent: 'space-between',
+            height: '64px',
+            boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.01)'
           }}
         >
           <div>
-            <h2 style={{ margin: 0, fontSize: '16px', color: '#333' }}>
+            <span style={{ 
+              color: '#0f172a', 
+              fontSize: '18px', 
+              fontWeight: 700 
+            }}>
               {getRoleDisplayName(user?.role)}工作台
-            </h2>
+            </span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <Space>
-              <Avatar icon={<UserOutlined />} />
+            <Space size="middle">
+              <Avatar 
+                icon={<UserOutlined />} 
+                style={{ 
+                  backgroundColor: '#f0fdfa', 
+                  color: '#0d9488',
+                  border: '1px solid #99f6e4'
+                }}
+              />
               <Dropdown
                 menu={{ items: userMenuItems }}
                 placement="bottomRight"
                 arrow
               >
-                <Button type="text">
+                <Button 
+                  type="text" 
+                  style={{ 
+                    height: 'auto',
+                    padding: '4px 8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    fontWeight: 600,
+                    color: '#1e293b'
+                  }}
+                >
                   {user?.name}
-                  <span style={{ marginLeft: '8px', color: '#999' }}>
-                    ({getRoleDisplayName(user?.role)})
+                  <span style={{ 
+                    marginLeft: '6px', 
+                    color: '#64748b', 
+                    fontSize: '12px',
+                    fontWeight: 'normal',
+                    backgroundColor: '#f1f5f9',
+                    padding: '2px 8px',
+                    borderRadius: '9999px'
+                  }}>
+                    {getRoleDisplayName(user?.role)}
                   </span>
                 </Button>
               </Dropdown>
@@ -266,11 +321,13 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
         <Content
           style={{
-            margin: '24px',
-            padding: '24px',
+            margin: '28px',
+            padding: '28px',
             background: '#fff',
-            borderRadius: '8px',
-            minHeight: 'calc(100vh - 112px)'
+            borderRadius: '16px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -2px rgba(0, 0, 0, 0.01)',
+            minHeight: 'calc(100vh - 120px)'
           }}
         >
           {children || <Outlet />}
